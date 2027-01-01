@@ -232,7 +232,9 @@ while (Date.now() < until) {
   log(`zapytań ${run.requests}, nowych lub zmienionych ${run.stored}, razem ${database.count(source)}${error ? `; ${error}` : ""}`);
   if (run.waiting || /ROBOTS/u.test(run.error ?? "")) break;
   if (run.error) {
-    if (++failures >= 4) break;
+    // Serwis, z którym nie ma połączenia, wraca w następnym przebiegu; pojedyncze zawieszenia nie kończą pobierania.
+    if (run.stored) failures = 0;
+    if (++failures >= (/fetch failed/u.test(run.error) ? 4 : 15)) break;
     await new Promise((resolve) => setTimeout(resolve, Math.min(30_000 * failures, Math.max(0, until - Date.now()))));
     continue;
   }
