@@ -1,5 +1,5 @@
 // Buduje paczki dużej bazy w częściach po latach: sądy powszechne (SP), sądy administracyjne (CBOSA), EUREKA,
-// orzeczenia KIO i decyzje Prezesa UOKiK.
+// orzeczenia KIO, decyzje Prezesa UOKiK i Sąd Najwyższy (publiczny interfejs repozytorium SN).
 //   node narzedzia/duze.mjs --app <katalog runtime aplikacji z dist> --zrodlo SP --wyjscie <katalog na części> [--katalog .]
 // SP, EUREKA i KIO: otwarte kopie baz urzędowych, te same, z których korzysta aplikacja. UOKIK: otwarty zbiór
 // decyzji (ponowne wykorzystanie informacji sektora publicznego). CBOSA: plik całej
@@ -14,7 +14,7 @@ import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
 import tls from "node:tls";
 import { pathToFileURL } from "node:url";
-import { createGunzip, createGzip, gunzipSync } from "node:zlib";
+import { createGunzip, createGzip, gunzipSync, gzipSync } from "node:zlib";
 
 const arg = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -340,7 +340,45 @@ async function fromNsa() {
   grown = held ? { dokumentow: rulings, pominiete: skipped } : { dokumentow: total, pominiete: skipped };
   return true;
 }
-const SOURCES = { SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
+/** Orzeczenia z wykazu repozytorium SN: za pierwszym razem wszystkie, później te, których wydane części nie mają. */
+async function fromSn() {
+  const { snRulings, snTexts } = await import("./sn.mjs");
+  const reader = { verifier: await dist("case-law-verifier"), sync: await dist("case-law-sync"), plain: (await dist("eli/readers")).plainText };
+  const ids = `${name}-id.txt.gz`;
+  // Po wielu przyrostach baza powstaje od nowa: mniej plików do wczytania i poprawione przez SN teksty.
+  const additions = (before?.czesci ?? []).filter((part) => part.plik.includes("-przyrost-")).length;
+  const known = new Set();
+  if (before?.stanDo && !fresh && additions < 60) {
+    const reply = await fetch(`${releases}/${name}/${ids}`);
+    if (!reply.ok) throw new Error(`Wykaz wydanych orzeczeń: HTTP ${reply.status}`);
+    for (const id of gunzipSync(Buffer.from(await reply.arrayBuffer())).toString("utf8").split("\n")) if (id) known.add(id);
+  }
+  through = new Date().toISOString().slice(0, 10);
+  const { hits, announced } = await snRulings(through);
+  log(`w wykazie ${hits.length} z ${announced} orzeczeń, wydanych ${known.size}`);
+  if (hits.length < announced * 0.999) throw new Error("Wykaz SN jest niepełny");
+  const wanted = hits.filter((hit) => !known.has(hit.id)).slice(0, limit);
+  if (!wanted.length) return false;
+  // Z godziną: drugi przebieg tego samego dnia dopisuje inne orzeczenia, więc nie może zastąpić pliku pierwszego.
+  if (known.size) addition = `przyrost-${stamp.slice(0, 16).replace("T", "-").replace(":", "")}`;
+  const left = new Set();
+  await snTexts(reader, wanted, Date.now() + Number(arg("minuty", "290")) * 60_000, put, (hit) => left.add(hit.id), log);
+  if (left.size) log(`bez odpowiedzi: ${left.size}; wrócą w następnym przebiegu`);
+  if (known.size && !total) return false;
+  for (const hit of wanted) if (!left.has(hit.id)) known.add(hit.id);
+  fs.writeFileSync(path.join(output, ids), gzipSync([...known].join("\n")));
+  extra = [ids];
+  label = "Sąd Najwyższy";
+  origin = "publiczny interfejs repozytorium orzeczeń SN (repozytorium2.sn.pl)";
+  version = `sn-${through}`;
+  state = { state: "SN", cursor: { phase: "INCREMENTAL", day: new Date(Date.parse(through) - 60 * 86_400_000).toISOString().slice(0, 10), page: 1, since: stamp } };
+  note = `Stan: ${through}. Nowe orzeczenia dochodzą codziennie jako osobne części.`;
+  if (left.size) note += ` Do dobrania w następnym przebiegu: ${left.size}.`;
+  grown = { dokumentow: known.size, pominiete: left.size };
+  return true;
+}
+
+const SOURCES = { SN: fromSn, SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
 if (!SOURCES[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(SOURCES).join(", ")}`);
 if (!(await SOURCES[source]())) {
   log("bez zmian w źródle");

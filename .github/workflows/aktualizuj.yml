@@ -30,9 +30,9 @@ jobs:
         env:
           WYBRANE: ${{ inputs.zrodla }}
         run: |
-          # Bez RPO, UOKIK i NIL: serwisy nie wpuszczają automatów, paczki powstają z otwartych kopii albo eksportu z aplikacji (--eksport). SP, CBOSA i starsze interpretacje EUREKA: duze.yml.
+          # Bez RPO, UOKIK i NIL: serwisy nie wpuszczają automatów, paczki powstają z otwartych kopii albo eksportu z aplikacji (--eksport). SP, CBOSA, SN i starsze interpretacje EUREKA: duze.yml.
           node -e '
-            const all = "SN,TK,KIO,UODO,WSD,OSD,URE,SEJM,KNF,UKE,RIO,KRRIT,RF,ZUS,DZU,EUREKA".split(",");
+            const all = "TK,KIO,UODO,WSD,OSD,URE,SEJM,KNF,UKE,RIO,KRRIT,RF,ZUS,DZU,EUREKA".split(",");
             const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
             const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
             if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }

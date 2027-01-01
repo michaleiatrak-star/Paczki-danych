@@ -2,7 +2,7 @@ name: Duże bazy w częściach
 
 on:
   schedule:
-    # Codziennie: baza bez zmian w źródle kończy od razu, a NSA dopisuje tylko nowy przyrost.
+    # Codziennie: baza bez zmian w źródle kończy od razu, a NSA i SN dopisują tylko nowe orzeczenia.
     - cron: '11 3 * * *'
   workflow_dispatch:
     inputs:
@@ -10,10 +10,10 @@ on:
         description: Baza do zbudowania
         # Lista wyboru: GitHub odrzuca nieznaną nazwę od razu, zanim powstanie przebieg.
         type: choice
-        options: [wszystkie, SP, CBOSA, EUREKA, KIO, UOKIK]
+        options: [wszystkie, SP, CBOSA, EUREKA, KIO, UOKIK, SN]
         default: wszystkie
       od_nowa:
-        description: Cała baza od nowa (CBOSA), nie same przyrosty
+        description: Cała baza od nowa (CBOSA, SN), nie same przyrosty
         type: boolean
         default: false
       do_dnia:
@@ -38,7 +38,7 @@ jobs:
         env:
           WYBRANE: ${{ inputs.zrodlo || 'wszystkie' }}
         run: |
-          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK"]'; else lista="[\"$WYBRANE\"]"; fi
+          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK","SN"]'; else lista="[\"$WYBRANE\"]"; fi
           echo "zrodla=$lista" >> "$GITHUB_OUTPUT"
       - name: Kod ostatniego wydania aplikacji
         env:
