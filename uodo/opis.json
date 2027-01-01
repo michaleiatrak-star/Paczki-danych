@@ -1,0 +1,22 @@
+{
+  "zrodlo": "UODO",
+  "nazwa": "UODO — decyzje Prezesa UODO",
+  "dokumentow": 57,
+  "bezTresci": 0,
+  "postep": "pełne pobieranie: strona 6",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:27:51.419Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "uodo-01.lexcl.gz",
+      "bajtow": 1365064,
+      "sha256": "6db8f28e32c221347820001cf2123ca5051617295a98c5ea5a3d32fe6ca21e33"
+    },
+    {
+      "plik": "uodo-nowe.lexcl.gz",
+      "bajtow": 157,
+      "sha256": "caf346433c60916024c95d28ab5fe8f23be396bde1ad509d5ca2d7ac7a258082"
+    }
+  ]
+}
