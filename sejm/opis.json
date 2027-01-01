@@ -5,13 +5,13 @@
   "bezTresci": 0,
   "postep": "pełne pobieranie: 6. kadencja, druki, pozycja 858; pominięto 21 (błąd źródła, ostatnio nr druk:6/527); kontrola braków przerwana (The operation was aborted due to timeout (TIMEOUT)), uzupełniono 668, niezapisane 2 (puste w źródle, błąd pobrania albo to samo orzeczenie z innego źródła)",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T20:26:33.076Z",
+  "zaktualizowano": "2027-01-01T23:34:52.379Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "sejm-01.lexcl.gz",
-      "bajtow": 47298624,
-      "sha256": "20ea2973c646617db5f98cebf0b20a9c0595e6dbc01b1d6e1843bc52617990e5"
+      "bajtow": 46770223,
+      "sha256": "18a99e6897f839d37ff3f5cd4f313669e9c141f328d283e1b16103291d1ab447"
     },
     {
       "plik": "sejm-02.lexcl.gz",
@@ -20,8 +20,8 @@
     },
     {
       "plik": "sejm-nowe.lexcl.gz",
-      "bajtow": 1007,
-      "sha256": "272eeb01eb13416c168d9dc1081dbf23b0f92479f8e01d50a7c5ce47869385bc"
+      "bajtow": 292971,
+      "sha256": "a913cc7d210e4deb784e86fa612d96ea1aba8a878763e8562cd8e41f1062c597"
     }
   ]
 }
