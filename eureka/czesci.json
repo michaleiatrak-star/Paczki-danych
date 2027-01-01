@@ -1,0 +1,212 @@
+{
+  "zrodlo": "EUREKA",
+  "nazwa": "EUREKA: interpretacje i informacje podatkowe",
+  "dokumentow": 538866,
+  "pochodzenie": "https://huggingface.co/datasets/czlonkowski/polish-tax-interpretations (CC BY 4.0), czlonkowski/polish-tax-interpretations (CC BY 4.0, kopia EUREKA)",
+  "uwaga": "Stan kopii: 2026-06-15. Nowsze interpretacje są w plikach tego katalogu. Plik eureka-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "1efa19bb9cb7c7b773c18fc6dff85723b6111a60",
+  "zaktualizowano": "2027-01-01T16:00:40.925Z",
+  "format": "lex-case-law/1",
+  "czesci": [
+    {
+      "plik": "eureka-2003.lexcl.gz",
+      "dokumentow": 3,
+      "bezTresci": 0,
+      "bajtow": 4892,
+      "sha256": "8b3af2bb9bc9b4bf318b1d1c570a3ee1f293a63ab4e9a1efbd43c3812a28eb6d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2003.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2004.lexcl.gz",
+      "dokumentow": 9,
+      "bezTresci": 0,
+      "bajtow": 23215,
+      "sha256": "b74704aca93821d80081aa797ce712aa9affdbe9f88e7290e8c7c6038287bfb2",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2004.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2005.lexcl.gz",
+      "dokumentow": 1,
+      "bezTresci": 0,
+      "bajtow": 1744,
+      "sha256": "e6c63f5de226dfb2dc77d9420a2b1fec873f1ec57c06b750be6eeca14c122cce",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2005.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2006.lexcl.gz",
+      "dokumentow": 4,
+      "bezTresci": 0,
+      "bajtow": 5301,
+      "sha256": "bffc7019583f4b6396edc4d0fb6a7ebbc009fe08425b4004515483bb0168e536",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2006.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2007.lexcl.gz",
+      "dokumentow": 4030,
+      "bezTresci": 0,
+      "bajtow": 8743886,
+      "sha256": "2eeb8a314b63e0a8f4a02fe7bfd724f014a5b4b554b781d28365e7a0a58c65d3",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2007.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2008.lexcl.gz",
+      "dokumentow": 22425,
+      "bezTresci": 1,
+      "bajtow": 67597998,
+      "sha256": "640e95c041fdbe73157900c35755857e6ffe2bd41e454a9e2f943939a78264ba",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2008.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2009.lexcl.gz",
+      "dokumentow": 26165,
+      "bezTresci": 0,
+      "bajtow": 88694443,
+      "sha256": "77cf6b8ce379e81d27eec3906f279b03724dd21bcec97532d963663b1f4d0731",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2009.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2010.lexcl.gz",
+      "dokumentow": 29312,
+      "bezTresci": 3,
+      "bajtow": 112773770,
+      "sha256": "5a4b6ee6d69f1a7cb6cda5bc317533f53ad40af6ed6b0d3eca1bc669e4b7add1",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2010.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2011.lexcl.gz",
+      "dokumentow": 34008,
+      "bezTresci": 0,
+      "bajtow": 148767368,
+      "sha256": "5f41bfeca7fb724188af601e03f6b54ae69c9eca907d1e0907ed85d5491320b9",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2011.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2012.lexcl.gz",
+      "dokumentow": 35377,
+      "bezTresci": 0,
+      "bajtow": 174186427,
+      "sha256": "e6570b4728996451f574caeaa6e399316dd4e26d9057f1b3e4748a57eeef9dd3",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2012.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2013.lexcl.gz",
+      "dokumentow": 35860,
+      "bezTresci": 0,
+      "bajtow": 196971316,
+      "sha256": "89b078ddbb64c4b9abe37108025580ab89dd0271252f522f52db8534affa66d7",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2013.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2014.lexcl.gz",
+      "dokumentow": 38010,
+      "bezTresci": 0,
+      "bajtow": 214627108,
+      "sha256": "ac3067dc6985958b4e5d5a0d137f4b58ae4c0d3f9e15b1604fc11041882e4cce",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2014.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2015.lexcl.gz",
+      "dokumentow": 38475,
+      "bezTresci": 0,
+      "bajtow": 225720341,
+      "sha256": "4939a934728a3f985dfee8ae1359dca826eae8f4b477eaa36d2550a0c860f1a0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2015.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2016.lexcl.gz",
+      "dokumentow": 34359,
+      "bezTresci": 0,
+      "bajtow": 217956029,
+      "sha256": "08821791bfc0f303247533cca9eb4cae69d6bd2d7809faa69c08deb300a9ec10",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2016.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2017.lexcl.gz",
+      "dokumentow": 25882,
+      "bezTresci": 0,
+      "bajtow": 178760770,
+      "sha256": "dce503af9bd02681fc0f50460d6109973df7dca463d9bc7cbc7f4d39ee21567f",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2017.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2018.lexcl.gz",
+      "dokumentow": 23370,
+      "bezTresci": 2,
+      "bajtow": 172808270,
+      "sha256": "61e977fe8e78984e56373cd6f58306cd50bfcebcf3471382fab99b7c3d90a220",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2018.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2019.lexcl.gz",
+      "dokumentow": 21048,
+      "bezTresci": 0,
+      "bajtow": 179325571,
+      "sha256": "0548105c42ab9bc04b7a4316de79b419e14cca841f2f551dfff795ab64d604a8",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2019.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2020.lexcl.gz",
+      "dokumentow": 29001,
+      "bezTresci": 0,
+      "bajtow": 227332521,
+      "sha256": "7f49467564ccad90f3d2ef6c3b1b4d34a97fd78f696cf5d409b492bf02c6443d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2020.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2021.lexcl.gz",
+      "dokumentow": 27529,
+      "bezTresci": 18,
+      "bajtow": 295872712,
+      "sha256": "a0e7d76b749076bd05cc4ee1dfc2e3ccabe462366b025256219bad902ec5e208",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2021.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2022.lexcl.gz",
+      "dokumentow": 26813,
+      "bezTresci": 8,
+      "bajtow": 279770883,
+      "sha256": "635e78cbcfba830362ed4ba2505c3c2217f0257ace600846a4438e437e317044",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2022.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2023.lexcl.gz",
+      "dokumentow": 25631,
+      "bezTresci": 3,
+      "bajtow": 261861736,
+      "sha256": "a1fbf3faac9504780681702bddaaa850aac4f9e15d19d49dfda1a7e103d3980d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2023.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2024.lexcl.gz",
+      "dokumentow": 26474,
+      "bezTresci": 0,
+      "bajtow": 290954691,
+      "sha256": "0a5370770dedfdeb35f6839b90c3853f7257375a733dbcbf1b06c1a600826968",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2024.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2025.lexcl.gz",
+      "dokumentow": 26359,
+      "bezTresci": 2374,
+      "bajtow": 293415846,
+      "sha256": "1f66a4ea922124f0770356154e576f2a45c3c14f0938028bc0bc56d8880a51d2",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2025.lexcl.gz"
+    },
+    {
+      "plik": "eureka-2026.lexcl.gz",
+      "dokumentow": 8721,
+      "bezTresci": 8439,
+      "bajtow": 4248116,
+      "sha256": "5d63c671616bcc75f000a51146460222673662b6bca09c1831ee46f037a43f74",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-2026.lexcl.gz"
+    },
+    {
+      "plik": "eureka-stan.lexcl.gz",
+      "dokumentow": 0,
+      "bezTresci": 0,
+      "bajtow": 259,
+      "sha256": "cb601f15b9c7041f6e2f651a13b8e780944ffc2898efc63ebb86c1a0ecb2e426",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/eureka/eureka-stan.lexcl.gz"
+    }
+  ]
+}
