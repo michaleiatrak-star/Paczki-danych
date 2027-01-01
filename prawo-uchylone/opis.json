@@ -1,0 +1,20 @@
+{
+  "zrodlo": "ELI",
+  "nazwa": "Prawo uchylone i dawne teksty jednolite",
+  "ustawy": 16002,
+  "ustawyWykaz": 16020,
+  "rozporzadzenia": 0,
+  "rozporzadzeniaWykaz": 24420,
+  "skany": 18,
+  "nieodczytane": 0,
+  "uwaga": "Osobna baza: nie jest częścią instalatora ani kopii prawa obowiązującego. Aplikacja pobiera ją sama, gdy w ustawieniach włączone jest prawo historyczne.",
+  "zaktualizowano": "2027-01-01T17:39:54.524Z",
+  "pliki": [
+    {
+      "plik": "law-history.sqlite.gz",
+      "bajtow": 430583631,
+      "sha256": "5b7140780b39df9edd7cda35ea9ea33fba189dfea73f5d6e1443af23d72eb7bc",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/prawo-uchylone/law-history.sqlite.gz"
+    }
+  ]
+}
