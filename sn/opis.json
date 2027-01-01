@@ -1,17 +1,22 @@
 {
   "zrodlo": "SN",
   "nazwa": "Sąd Najwyższy (repozytorium orzeczeń SN; zapasowo sn.pl)",
-  "dokumentow": 112,
+  "dokumentow": 8698,
   "bezTresci": 0,
-  "postep": "pełne pobieranie: 1995-05-01, strona 1",
+  "postep": "pełne pobieranie: 2005-06-01, strona 3",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:27:48.798Z",
+  "zaktualizowano": "2027-01-01T18:06:04.153Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "sn-01.lexcl.gz",
+      "bajtow": 33606091,
+      "sha256": "8ca2f942b8fdcbe2a9b61043ff5f0b84bf371da61b021ecad87d415c03345bfb"
+    },
+    {
       "plik": "sn-nowe.lexcl.gz",
-      "bajtow": 425965,
-      "sha256": "7f9ef9a5d1db9901542db742f00c877dbda50330417255a668ee6f23e91497c2"
+      "bajtow": 208,
+      "sha256": "5313bf0c04e959acb35e42ca65a16aeb3c8ed0d1ca744c348293fd6c5135382b"
     }
   ]
 }
