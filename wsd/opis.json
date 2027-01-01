@@ -1,11 +1,22 @@
 {
   "zrodlo": "WSD",
   "nazwa": "Wyższy Sąd Dyscyplinarny Adwokatury (WSD) i kasacje SN — wsd.adwokatura.pl",
-  "dokumentow": 0,
+  "dokumentow": 1151,
   "bezTresci": 0,
-  "postep": "nie rozpoczęto",
-  "ostatniBlad": "fetch failed (EHOSTUNREACH) · ",
-  "zaktualizowano": null,
+  "postep": "pobrane w całości (2026-11-29); dociąganie nowych od nr 2058",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T19:43:04.756Z",
   "format": "lex-case-law/1",
-  "pliki": []
+  "pliki": [
+    {
+      "plik": "wsd-01.lexcl.gz",
+      "bajtow": 1622862,
+      "sha256": "f5e745fffebaaa30c26fb4a3b179cb70a980f1f0a772e6ff9bbce80290b75203"
+    },
+    {
+      "plik": "wsd-nowe.lexcl.gz",
+      "bajtow": 195,
+      "sha256": "ada315fe8d64a7d50adc903c92a02e1002a1a0ef3a360f99faed24b52c168214"
+    }
+  ]
 }

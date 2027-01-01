@@ -211,6 +211,12 @@ const exported = arg("eksport", "");
 const note = arg("uwaga", "");
 if (exported) {
   for await (const line of lines(path.resolve(exported))) {
+    // Postęp z aplikacji zastępuje nasz: eksport przychodzi dla bazy, której automat nie dokończył.
+    if (line.startsWith('{"state"')) {
+      const { state, cursor } = JSON.parse(line);
+      if (String(state).split(":")[0] === source) database.saveState(state, cursor);
+      continue;
+    }
     if (!line.startsWith('{"card"')) continue;
     const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
     if (card.source !== source) continue;
@@ -247,6 +253,12 @@ while (Date.now() < until) {
 if (isGivenName) {
   let people = 0;
   for (const line of [...database.exportLines([source], false)]) {
+    // Postęp z aplikacji zastępuje nasz: eksport przychodzi dla bazy, której automat nie dokończył.
+    if (line.startsWith('{"state"')) {
+      const { state, cursor } = JSON.parse(line);
+      if (String(state).split(":")[0] === source) database.saveState(state, cursor);
+      continue;
+    }
     if (!line.startsWith('{"card"')) continue;
     const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
     const masked = text ? initials(text, isGivenName) : null;
