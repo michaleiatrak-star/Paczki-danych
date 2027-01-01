@@ -2,8 +2,11 @@ name: Duże bazy w częściach
 
 on:
   schedule:
-    # Codziennie: baza bez zmian w źródle kończy od razu, a NSA i SN dopisują tylko nowe orzeczenia.
+    # Codziennie: baza bez zmian w źródle kończy od razu, a NSA dopisuje tylko nowe orzeczenia.
     - cron: '11 3 * * *'
+    # SN osobno, spokojnym tempem: kolejne przebiegi dobierają następne orzeczenia, a gdy baza jest pełna,
+    # dochodzą tylko nowe.
+    - cron: '23 1,7,13,19 * * *'
   workflow_dispatch:
     inputs:
       zrodlo:
@@ -21,7 +24,7 @@ on:
         default: ''
 
 concurrency:
-  group: duze-paczki
+  group: duze-${{ (inputs.zrodlo == 'SN' || github.event.schedule == '23 1,7,13,19 * * *') && 'sn' || 'pozostale' }}
   cancel-in-progress: false
 
 permissions:
@@ -36,9 +39,9 @@ jobs:
     steps:
       - id: lista
         env:
-          WYBRANE: ${{ inputs.zrodlo || 'wszystkie' }}
+          WYBRANE: ${{ inputs.zrodlo || (github.event.schedule == '23 1,7,13,19 * * *' && 'SN' || 'wszystkie') }}
         run: |
-          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK","SN"]'; else lista="[\"$WYBRANE\"]"; fi
+          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK"]'; else lista="[\"$WYBRANE\"]"; fi
           echo "zrodla=$lista" >> "$GITHUB_OUTPUT"
       - name: Kod ostatniego wydania aplikacji
         env:
