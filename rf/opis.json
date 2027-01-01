@@ -1,0 +1,22 @@
+{
+  "zrodlo": "RF",
+  "nazwa": "Rzecznik Finansowy — stanowiska i istotne poglądy",
+  "dokumentow": 65,
+  "bezTresci": 11,
+  "postep": "pierwszy przegląd w toku; czeka na weryfikację strony Rzecznika Finansowego: przeglądarka bez okna jej nie przeszła, więc otwarto okno przeglądarki (Edge/Chrome); po przejściu weryfikacji okno zamknie się samo, a pobieranie wznowi się samo (ponowienie co 5 minut)",
+  "ostatniBlad": "czeka na weryfikację strony Rzecznika Finansowego: przeglądarka bez okna jej nie przeszła, więc otwarto okno przeglądarki (Edge/Chrome); po przejściu weryfikacji okno zamknie się samo, a pobieranie wznowi się samo (ponowienie co 5 minut)",
+  "zaktualizowano": "2027-01-01T15:27:04.263Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "rf-01.lexcl.gz",
+      "bajtow": 1492135,
+      "sha256": "644003f950b74b58fca21a2bf5608f8a9bc66a3202e92caee5bee45567aba109"
+    },
+    {
+      "plik": "rf-nowe.lexcl.gz",
+      "bajtow": 161,
+      "sha256": "669fcb1ffeee2900f605deb2292de0533f4f915c83d98aa78407ed57da03a7a8"
+    }
+  ]
+}
