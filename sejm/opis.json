@@ -1,0 +1,11 @@
+{
+  "zrodlo": "SEJM",
+  "nazwa": "Sejm — druki i przebieg procesów legislacyjnych",
+  "dokumentow": 0,
+  "bezTresci": 0,
+  "postep": "nie rozpoczęto",
+  "ostatniBlad": "fetch failed (UND_ERR_CONNECT_TIMEOUT) · ",
+  "zaktualizowano": null,
+  "format": "lex-case-law/1",
+  "pliki": []
+}
