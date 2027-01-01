@@ -1,0 +1,228 @@
+{
+  "zrodlo": "UOKIK",
+  "nazwa": "UOKiK: decyzje Prezesa UOKiK",
+  "dokumentow": 18668,
+  "pochodzenie": "https://huggingface.co/datasets/PiotrSty/uokik-decisions-pl, PiotrSty/uokik-decisions-pl (ponowne wykorzystanie informacji sektora publicznego, kopia bazy decyzji UOKiK)",
+  "uwaga": "Stan kopii: 2026-09-27. Tekst pochodzi z plików PDF decyzji. Rejestr klauzul niedozwolonych jest w plikach tego katalogu.",
+  "wersja": "8eb7508c1c53d9cf594d554b4c592e04640601a4",
+  "zaktualizowano": "2027-01-01T17:17:45.828Z",
+  "format": "lex-case-law/1",
+  "czesci": [
+    {
+      "plik": "uokik-2000.lexcl.gz",
+      "dokumentow": 127,
+      "bezTresci": 0,
+      "bajtow": 992484,
+      "sha256": "7a96aad89f366850d1381cf9b77f94429171c94be2826067b028fa72f084f6c4",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2000.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2001.lexcl.gz",
+      "dokumentow": 310,
+      "bezTresci": 0,
+      "bajtow": 2003276,
+      "sha256": "499f8ae95b4ad86ab0e50f37c11b0ede59a79ef2c7baf049c11245a7dff86047",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2001.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2002.lexcl.gz",
+      "dokumentow": 366,
+      "bezTresci": 0,
+      "bajtow": 2750227,
+      "sha256": "935b023ef718893d932d2fef521d005646c2a1ad733d9fdd2e020d94798132c5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2002.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2003.lexcl.gz",
+      "dokumentow": 417,
+      "bezTresci": 0,
+      "bajtow": 3081608,
+      "sha256": "0f0dfd76859d82b1b7799dba56a339e5e79d476ad901fb5555bd014dd7141dbb",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2003.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2004.lexcl.gz",
+      "dokumentow": 549,
+      "bezTresci": 0,
+      "bajtow": 4860128,
+      "sha256": "60f2b76ff0e3fc3ba9c993d37dabacacebbc30c6327c87a00bb8c16f215da7c5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2004.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2005.lexcl.gz",
+      "dokumentow": 740,
+      "bezTresci": 0,
+      "bajtow": 5387674,
+      "sha256": "aa80f0ee887e6777fcd4d963a0cbacc180ee370288bd2b781c14eed7fc8b7638",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2005.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2006.lexcl.gz",
+      "dokumentow": 725,
+      "bezTresci": 0,
+      "bajtow": 6131166,
+      "sha256": "b5579fbf2dc8e9afce87ed2e0510fe4644fa067cb64c943a9fdbb206765289b0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2006.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2007.lexcl.gz",
+      "dokumentow": 781,
+      "bezTresci": 0,
+      "bajtow": 6878472,
+      "sha256": "e875e1962ad6bd4caebe5d70413c3d66d4ec8427547b970450550c321703168f",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2007.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2008.lexcl.gz",
+      "dokumentow": 834,
+      "bezTresci": 0,
+      "bajtow": 9222764,
+      "sha256": "08ee23ba817c20b7f098e7a41ecd9e95e9311e85e99c4d9818273396f651b1cd",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2008.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2009.lexcl.gz",
+      "dokumentow": 715,
+      "bezTresci": 0,
+      "bajtow": 7586801,
+      "sha256": "ffbd4aa83438585b564df7f701b1c049536630a3f31cc66580ec4cc3727743e0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2009.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2010.lexcl.gz",
+      "dokumentow": 632,
+      "bezTresci": 0,
+      "bajtow": 6523736,
+      "sha256": "6c4858659f45c71ca19affefa4b3fe5cacf291b807e163676ca5e21695dca127",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2010.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2011.lexcl.gz",
+      "dokumentow": 1003,
+      "bezTresci": 0,
+      "bajtow": 10049496,
+      "sha256": "c63e3cc414d993b2cded55f0f8e7a14d151499d012080408f4fb19ca85c48867",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2011.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2012.lexcl.gz",
+      "dokumentow": 1081,
+      "bezTresci": 0,
+      "bajtow": 10587510,
+      "sha256": "0125942d7b12288f870f7f9de0528427831e95047d02cdbf38fd8fe14f36a045",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2012.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2013.lexcl.gz",
+      "dokumentow": 1138,
+      "bezTresci": 0,
+      "bajtow": 11598748,
+      "sha256": "3c2e7ddb002e157cf89606849fe130a53a7636c5bdd2bde325ba52c7b2479142",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2013.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2014.lexcl.gz",
+      "dokumentow": 647,
+      "bezTresci": 0,
+      "bajtow": 6216890,
+      "sha256": "c9635bfa816b9b750cc9c96966f886c24e41941f1128cb516fc6a273c914d39a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2014.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2015.lexcl.gz",
+      "dokumentow": 716,
+      "bezTresci": 0,
+      "bajtow": 6428395,
+      "sha256": "ae31e3f34414f9891f8fa72662dedc99f5ba7118ef144c0970085d7bd3a03bf2",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2015.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2016.lexcl.gz",
+      "dokumentow": 786,
+      "bezTresci": 0,
+      "bajtow": 5810615,
+      "sha256": "b1309c7c0665f6520c59a90d63fe3f9a694a9851af9503fa786c6924653fe161",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2016.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2017.lexcl.gz",
+      "dokumentow": 736,
+      "bezTresci": 0,
+      "bajtow": 5979608,
+      "sha256": "8d43e9c25dc4ebc905c17672528ef1d491f5ef26d11e94f837d5f6dc9465d193",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2017.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2018.lexcl.gz",
+      "dokumentow": 568,
+      "bezTresci": 0,
+      "bajtow": 4501431,
+      "sha256": "cab0aedecac2c699ad4b8c8bc79c37051fbe88be877a68910febfcb8fb1242ac",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2018.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2019.lexcl.gz",
+      "dokumentow": 802,
+      "bezTresci": 0,
+      "bajtow": 7582946,
+      "sha256": "ef8eb6bab32d1d58e73ca86dec2353f9a96b63cbf5a6a84ea53b70eef6e5e5a5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2019.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2020.lexcl.gz",
+      "dokumentow": 892,
+      "bezTresci": 0,
+      "bajtow": 8624635,
+      "sha256": "b0e8beae918de8063ce47f4a8069e75004b68b511e1e824ec9e369d44dc217d6",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2020.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2021.lexcl.gz",
+      "dokumentow": 925,
+      "bezTresci": 0,
+      "bajtow": 8953646,
+      "sha256": "6661f9441e1a8cf8e67b9d41cedf2028f99978f0b49e6e2fe2bb9cffa86d2b0d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2021.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2022.lexcl.gz",
+      "dokumentow": 857,
+      "bezTresci": 0,
+      "bajtow": 8914462,
+      "sha256": "516f6daf9faf9b2d87de330316cef427e96a4fb3b9d9ca8000233d92b943859a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2022.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2023.lexcl.gz",
+      "dokumentow": 607,
+      "bezTresci": 0,
+      "bajtow": 8098722,
+      "sha256": "544c87e54cf28c5321867534bcb03709840749793146537ebcc19c18c40247c5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2023.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2024.lexcl.gz",
+      "dokumentow": 757,
+      "bezTresci": 0,
+      "bajtow": 7176760,
+      "sha256": "48fb39deeec94f84bdc694195cd8bc02aa565ba04bba0dbe30372a3bfd9774cf",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2024.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2025.lexcl.gz",
+      "dokumentow": 661,
+      "bezTresci": 0,
+      "bajtow": 6736074,
+      "sha256": "658e82638fe98c3c420c50bc82212fc35db174613794f4d496b597cb4d703046",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2025.lexcl.gz"
+    },
+    {
+      "plik": "uokik-2026.lexcl.gz",
+      "dokumentow": 296,
+      "bezTresci": 0,
+      "bajtow": 1891188,
+      "sha256": "2cffb360441aa79b4517c9e63705260e8597ae9e43169036e478a370f63d0c0b",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/uokik/uokik-2026.lexcl.gz"
+    }
+  ]
+}
