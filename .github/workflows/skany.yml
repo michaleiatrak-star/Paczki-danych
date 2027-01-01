@@ -1,0 +1,201 @@
+name: Odczyt skanów
+
+on:
+  workflow_dispatch:
+    inputs:
+      zrodlo:
+        description: Baza, której dokumenty bez treści mają być odczytane
+        type: choice
+        options: [URE, ZUS, UKE, RF, OSD, KNF, KRRIT, PRAWO]
+        default: UKE
+      maszyny:
+        description: Ile maszyn czyta naraz (1–18)
+        default: '6'
+      minuty:
+        description: Najdłuższy czas czytania na jednej maszynie
+        default: '300'
+      limit:
+        description: 'Najwyżej tyle dokumentów na maszynę (do prób; 0: bez ograniczenia)'
+        default: '0'
+      program:
+        description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
+        default: ''
+
+concurrency:
+  group: skany-${{ inputs.zrodlo }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROGRAM: michaleiatrak-star/Lex-machina-aplikacja
+
+jobs:
+  program:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      czesci: ${{ steps.lista.outputs.czesci }}
+    steps:
+      - id: lista
+        env:
+          MASZYNY: ${{ inputs.maszyny }}
+        run: |
+          node -e '
+            const n = Math.max(1, Math.min(18, Math.floor(Number(process.env.MASZYNY)) || 1));
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `czesci=${JSON.stringify(Array.from({ length: n }, (_, i) => `${i}/${n}`))}\n`);
+          '
+      - name: Kod aplikacji
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WERSJA: ${{ inputs.program }}
+        run: |
+          tag=${WERSJA:-$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)}
+          echo "Kod: $tag"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime app/ocr app/installer core-law-ocr 'Wersja rozwojowa rozpakowana'
+          git checkout --quiet
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Budowa
+        run: |
+          cd aplikacja/app/lex-runtime
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+          npm prune --omit=dev --no-audit --no-fund
+          cd "$GITHUB_WORKSPACE"
+          mkdir "$RUNNER_TEMP/program"
+          tar -czf "$RUNNER_TEMP/program/program.tgz" --exclude=.git --exclude='aplikacja/app/lex-runtime/src' aplikacja
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: program
+          path: ${{ runner.temp }}/program
+          retention-days: 3
+
+  odczyt:
+    needs: program
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        czesc: ${{ fromJSON(needs.program.outputs.czesci) }}
+    env:
+      ZRODLO: ${{ inputs.zrodlo }}
+      CZESC: ${{ matrix.czesc }}
+      MINUTY: ${{ inputs.minuty }}
+      LIMIT: ${{ inputs.limit }}
+      NODE_OPTIONS: --max-old-space-size=4096
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: 'True'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: program
+          path: ${{ runner.temp }}/program
+      - name: Silnik OCR aplikacji i jego modele
+        run: |
+          tar -xzf "$RUNNER_TEMP/program/program.tgz" -C "$RUNNER_TEMP"
+          kod="$RUNNER_TEMP/aplikacja"
+          for proba in 1 2 3 4; do
+            pip install --quiet paddleocr==3.8.0 paddlepaddle==3.2.2 PyMuPDF==1.28.2 numpy==2.3.5 Pillow==12.3.0 morfeusz2==1.99.15 openvino==2026.5.1 && break
+            sleep $((proba * 20))
+          done
+          for proba in 1 2 3 4; do
+            python "$kod/app/installer/convert-ocr-onnx.py" --download "$RUNNER_TEMP/paddle" > /dev/null 2>&1 && break
+            sleep $((proba * 20))
+          done
+          mkdir "$RUNNER_TEMP/onnx"
+          grep -oE 'filename: "[^"]+\.onnx", bytes: [0-9]+, sha256: "[0-9a-f]{64}"' "$kod/app/lex-runtime/src/ocr/ocr-acceleration.ts" 2>/dev/null > modele.txt || grep -oE 'filename: "[^"]+\.onnx", bytes: [0-9]+, sha256: "[0-9a-f]{64}"' "$kod/app/lex-runtime/dist/ocr/ocr-acceleration.js" > modele.txt
+          while read -r wiersz; do
+            plik=$(echo "$wiersz" | sed -E 's/filename: "([^"]+)".*/\1/')
+            suma=$(echo "$wiersz" | sed -E 's/.*sha256: "([0-9a-f]+)"/\1/')
+            curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/onnx/$plik" "https://github.com/$PROGRAM/releases/download/ocr-onnx-v1/$plik"
+            echo "$suma  $RUNNER_TEMP/onnx/$plik" | sha256sum -c -
+          done < modele.txt
+          ov=$(python -c "import openvino, os; print(os.path.dirname(os.path.dirname(openvino.__file__)))")
+          {
+            echo "LEX_OCR_PYTHON=$(which python)"
+            echo "LEX_OCR_WORKER=$kod/app/ocr/paddle_worker.py"
+            echo "LEX_PADDLE_MODEL_DIR=$RUNNER_TEMP/paddle/official_models"
+            echo "LEX_OCR_ONNX_DIR=$RUNNER_TEMP/onnx"
+            echo "LEX_OCR_OV_DIR=$ov"
+          } >> "$GITHUB_ENV"
+      - name: Odczyt dokumentów
+        if: inputs.zrodlo != 'PRAWO'
+        run: node narzedzia/skany.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --zrodlo "$ZRODLO" --czesc "$CZESC" --minuty "$MINUTY" --limit "$LIMIT" --wyjscie "$RUNNER_TEMP/odczyt"
+      - name: Odczyt aktów, które ELI ma tylko jako skan
+        if: inputs.zrodlo == 'PRAWO'
+        run: node narzedzia/skany-aktow.mjs --program "$RUNNER_TEMP/aplikacja" --czesc "$CZESC" --minuty "$MINUTY" --limit "$LIMIT" --wyjscie "$RUNNER_TEMP/odczyt"
+      - id: nazwa
+        if: always()
+        run: echo "czesc=${CZESC%%/*}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: odczyt-${{ steps.nazwa.outputs.czesc }}
+          path: ${{ runner.temp }}/odczyt
+          retention-days: 14
+          if-no-files-found: ignore
+
+  zapis:
+    needs: [program, odczyt]
+    if: always() && needs.program.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      ZRODLO: ${{ inputs.zrodlo }}
+      GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: ${{ runner.temp }}/pobrane
+      - name: Strony aktów do wydania
+        if: inputs.zrodlo == 'PRAWO'
+        run: |
+          # Codzienna budowa kopii prawa bierze z tego pliku treść aktów, które są skanem.
+          mkdir "$RUNNER_TEMP/strony"
+          if curl -fsSL --retry 5 -o "$RUNNER_TEMP/przed.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/prawo-obowiazujace/odczytane-skany.zip"; then unzip -oq "$RUNNER_TEMP/przed.zip" -d "$RUNNER_TEMP/strony"; fi
+          node narzedzia/skany-aktow.mjs --polacz "$RUNNER_TEMP/pobrane" --wyjscie "$RUNNER_TEMP/strony"
+          (cd "$RUNNER_TEMP/strony" && zip -qr "$RUNNER_TEMP/odczytane-skany.zip" .)
+          gh release upload prawo-obowiazujace "$RUNNER_TEMP/odczytane-skany.zip" --clobber
+      - name: Dokumenty do paczek
+        if: inputs.zrodlo != 'PRAWO'
+        run: |
+          tar -xzf "$RUNNER_TEMP/pobrane/program/program.tgz" -C "$RUNNER_TEMP"
+          folder=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          cat "$RUNNER_TEMP"/pobrane/odczyt-*/*.lexcl.gz > "$RUNNER_TEMP/odczyt.lexcl.gz"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Paczkę mogło w tym czasie zmienić codzienne pobieranie: wtedy wczytanie idzie od nowa na jej świeżej wersji.
+          for proba in 1 2 3 4 5; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            node narzedzia/aktualizuj.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --zrodlo "$ZRODLO" --minuty 0 --eksport "$RUNNER_TEMP/odczyt.lexcl.gz"
+            { if [ -f "$folder/odczytane.txt.gz" ]; then zcat "$folder/odczytane.txt.gz"; fi; cat "$RUNNER_TEMP"/pobrane/odczyt-*/*.txt; } | sort -u > "$RUNNER_TEMP/odczytane.txt"
+            gzip -9nc "$RUNNER_TEMP/odczytane.txt" > "$folder/odczytane.txt.gz"
+            git add -- "$folder"
+            if git diff --cached --quiet; then echo 'Bez zmian'; exit 0; fi
+            git commit --quiet -m "$ZRODLO: odczytane skany; bez treści zostało $(node -p "require('./$folder/opis.json').bezTresci")"
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 10))
+          done
+          exit 1
