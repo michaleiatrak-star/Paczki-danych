@@ -1,0 +1,17 @@
+{
+  "zrodlo": "RIO",
+  "nazwa": "RIO — uchwały kolegiów, rozstrzygnięcia nadzorcze i stanowiska KR RIO",
+  "dokumentow": 46,
+  "bezTresci": 0,
+  "postep": "część 1 z 11 (rio-warszawa), przejrzanych stron 1",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:27:41.966Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "rio-nowe.lexcl.gz",
+      "bajtow": 140849,
+      "sha256": "b6956becb13aa629f95ba030e895008bcc997feb9d2e64bf133192d6e93aa2fa"
+    }
+  ]
+}
