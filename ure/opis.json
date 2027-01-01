@@ -1,17 +1,22 @@
 {
   "zrodlo": "URE",
   "nazwa": "URE — decyzje, taryfy i informacje Prezesa URE",
-  "dokumentow": 443,
-  "bezTresci": 0,
-  "postep": "dział 1 z 6 (cieplo), przejrzanych stron 2",
-  "ostatniBlad": "fetch failed (UND_ERR_CONNECT_TIMEOUT) · ",
-  "zaktualizowano": "2027-01-01T16:23:22.808Z",
+  "dokumentow": 9497,
+  "bezTresci": 192,
+  "postep": "dział 3 z 6 (inne-decyzje-informacj), przejrzanych stron 11",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T21:12:56.661Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "ure-01.lexcl.gz",
+      "bajtow": 21021038,
+      "sha256": "04dc876620a00fa4dc055015b1e690a6c70850bd929d12b21b51a76bc12a3df7"
+    },
+    {
       "plik": "ure-nowe.lexcl.gz",
-      "bajtow": 481758,
-      "sha256": "2265de47dae045c1a076e5d4c43da29bd56b4dda235fba7ac3760ec66582b0d1"
+      "bajtow": 6229,
+      "sha256": "786d1e833abda9e13bf0ee489613e825995d2c3018d716d6043d14ad230c8a26"
     }
   ]
 }
