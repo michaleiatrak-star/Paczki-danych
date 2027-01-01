@@ -42,13 +42,14 @@ const report = JSON.parse(fs.readFileSync(path.join(copy, "seed-report.json"), "
 const acts = report.missing.filter((act) => /skan|OCR_PAGE_NOT_PREPARED/u.test(act.reason)).map((act) => act.eli).sort().filter((_, index) => index % shards === shard).slice(0, Number(arg("limit", "0")) || Infinity);
 console.log(`aktów do odczytania: ${acts.length}`);
 const until = Date.now() + Number(arg("minuty", "300")) * 60_000;
-// Po kilka aktów: przebieg przerwany czasem oddaje strony wszystkich wcześniejszych.
-for (let at = 0; at < acts.length && Date.now() < until; at += 5) {
-  const some = acts.slice(at, at + 5);
-  const run = spawnSync(process.execPath, [path.join(program, "app/lex-runtime/dist/core-law-seed-build.js"), path.join(program, "Wersja rozwojowa rozpakowana"), copy, "--max-minutes", String(Math.max(5, Math.ceil((until - Date.now()) / 60_000))), "--ocr-pages", output, "--ocr-read", "--only", some.join(",")], { encoding: "utf8", timeout: Math.max(60_000, until - Date.now() + 10 * 60_000), maxBuffer: 64 * 1024 * 1024 });
+// Strony każdego pliku zapisują się od razu po odczycie, więc przebieg przerwany czasem oddaje wszystkie wcześniejsze.
+const AT_ONCE = 25;
+for (let at = 0; at < acts.length && Date.now() < until; at += AT_ONCE) {
+  const some = acts.slice(at, at + AT_ONCE);
+  const run = spawnSync(process.execPath, [path.join(program, "app/lex-runtime/dist/core-law-seed-build.js"), path.join(program, "Wersja rozwojowa rozpakowana"), copy, "--max-minutes", String(Math.max(5, Math.ceil((until - Date.now()) / 60_000))), "--ocr-pages", output, "--ocr-read", "--full-catalog", "--only", some.join(",")], { encoding: "utf8", timeout: Math.max(60_000, until - Date.now() + 10 * 60_000), maxBuffer: 64 * 1024 * 1024 });
   const left = new Map(JSON.parse(fs.readFileSync(path.join(copy, "seed-report.json"), "utf8")).missing.map((act) => [act.eli, act.reason]));
   for (const eli of some) console.log(`${new Date().toISOString().slice(11, 19)} ${eli}: ${left.has(eli) ? left.get(eli) : "odczytany"}`);
-  if (run.status !== 0) console.log(String(run.stderr).slice(-600));
+  console.log(`${String(run.stdout).trim().slice(-300)}\n${String(run.stderr).slice(-600)}`);
 }
 for (const name of fs.readdirSync(output)) if (had.get(name) === Object.keys(pages(path.join(output, name))).length) fs.rmSync(path.join(output, name));
 console.log(`nowych lub uzupełnionych skanów: ${fs.readdirSync(output).length}`);

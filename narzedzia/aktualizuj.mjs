@@ -209,6 +209,8 @@ if (fs.existsSync(path.join(folder, newFile))) await load(database, [newFile], i
 const exported = arg("eksport", "");
 // Skąd pochodzi paczka, gdy nie pobrał jej automat; trafia do opisu w miejsce postępu pobierania.
 const note = arg("uwaga", "");
+// Z eksportu tylko to, co pobrano od tej chwili: przebieg, którego paczki ktoś w tym czasie zmienił, dokłada do nich swoje.
+const since = arg("od", "");
 if (exported) {
   for await (const line of lines(path.resolve(exported))) {
     // Postęp z aplikacji zastępuje nasz: eksport przychodzi dla bazy, której automat nie dokończył.
@@ -219,7 +221,7 @@ if (exported) {
     }
     if (!line.startsWith('{"card"')) continue;
     const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
-    if (card.source !== source) continue;
+    if (card.source !== source || (since && !(fetchedAt >= since))) continue;
     // Karta bez treści nie zastępuje treści wczytanej wcześniej.
     if (!text && database.has(source, card.sourceId)) continue;
     database.upsert(card, text, links ?? [], fetchedAt);

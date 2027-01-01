@@ -99,6 +99,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
           mkdir "$RUNNER_TEMP/runtime"
+          echo "OD=$(date -u +%Y-%m-%dT%H:%M:%S)" >> "$GITHUB_ENV"
           tar -xzf "$RUNNER_TEMP/program/runtime.tgz" -C "$RUNNER_TEMP/runtime"
           node narzedzia/aktualizuj.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --minuty "$MINUTY"
       - name: Zapis w repozytorium
@@ -115,6 +116,14 @@ jobs:
           for proba in 1 2 3 4 5 6 7 8; do
             if git push --quiet origin HEAD:main; then exit 0; fi
             sleep $((proba * 5 + RANDOM % 10))
-            git pull --quiet --rebase origin main
+            if git pull --quiet --rebase origin main; then continue; fi
+            # Ta sama baza zmieniła się w tym czasie (np. odczytane skany): pobrane teraz dokumenty wczytuje się do jej nowej wersji.
+            git rebase --abort
+            cat "$folder"/*.lexcl.gz > "$RUNNER_TEMP/wlasne.lexcl.gz"
+            git reset --quiet --hard origin/main
+            node narzedzia/aktualizuj.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --minuty 0 --eksport "$RUNNER_TEMP/wlasne.lexcl.gz" --od "$OD"
+            git add -- "$folder"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit --quiet -m "$ZRODLO: $(node -p "require('./$folder/opis.json').dokumentow") dokumentów"
           done
           exit 1

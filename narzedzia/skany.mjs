@@ -37,8 +37,16 @@ const pdf = new LocalPdfTextExtractor({ maxBytes: 300 * 1024 * 1024, maxPages: 3
 const ocr = new LocalPaddleOcrEngine({ persistent: true, workers: 1, acceleration });
 const pictures = new LocalPaddleImageOcrEngine({ persistent: true, acceleration });
 
-// Nagłówek biuletynu URE nad obrazem strony: po nim od razu następny nagłówek albo koniec tekstu.
-const bare = (text) => source === "URE" && text.split("BIULETYN BRANŻOWY").slice(1).some((page) => page.replace(/[\s\-_]+/gu, "").length < 70);
+// Strona-skan w biuletynie URE ma z tekstu tylko nagłówek albo stopkę: po nich od razu następne. Ostatnia stopka zamyka
+// zwykłą stronę z treścią, więc po niej pustki nie ma (bez tego zastrzeżenia 3000 pełnych decyzji szło do odczytu na nowo).
+const bare = (text) => {
+  if (source !== "URE") return false;
+  const pages = text.split("BIULETYN BRANŻOWY");
+  const empty = pages.slice(1).map((page) => page.replace(/[\s\-_]+/gu, "").length < 70);
+  return (pages[0].trim() ? empty.slice(0, -1) : empty).some(Boolean);
+};
+// Sama liczba znaków treści: odstępy i podziały wierszy różnią się między odczytami.
+const size = (text) => (text ?? "").replace(/\s+/gu, "").length;
 // Zajawka innego orzeczenia zapisana w miejsce treści strony (izba warszawska).
 const teaser = (text) => text.length < 400 && /Czytaj więcej\s*$/iu.test(text);
 // Cała baza, także dokumenty z treścią: strona, która jest skanem w środku zwykłego pliku, nie zostawia śladu w paczce.
@@ -59,7 +67,7 @@ for (const file of fs.readdirSync(folder).filter((name) => name.endsWith(".lexcl
     if (card.source !== source) continue;
     if (!text || whole || bare(text) || teaser(text) || broken(text)) {
       if (source === "SEJM" && !card.sourceId.startsWith("druk:")) continue;
-      held.set(card.sourceId, { card, links: links ?? [], stray: teaser(text ?? ""), share: broken(text ?? "") ? polishShare(text) : 1, had: teaser(text ?? "") ? 0 : (text ?? "").length });
+      held.set(card.sourceId, { card, links: links ?? [], stray: teaser(text ?? ""), share: broken(text ?? "") ? polishShare(text) : 1, had: teaser(text ?? "") ? 0 : size(text) });
     }
     else held.delete(card.sourceId);
   }
@@ -129,7 +137,7 @@ async function textOf(bytes, url) {
   return { whole: true, text: /<html\b/iu.test(page) && !/_Incapsula_Resource/u.test(page) ? pageContentText(page) : "", scans: 0 };
 }
 
-const counts = { odczytane: 0, puste: 0, "bez pliku": 0, "błędy": 0 };
+const counts = { odczytane: 0, "bez zmian": 0, puste: 0, "bez pliku": 0, "błędy": 0 };
 /** Druk sejmowy: wszystkie jego pliki PDF, a gdy któregoś nie da się odczytać, także Word. */
 async function printOf(bytes, url) {
   const files = (JSON.parse(new TextDecoder().decode(bytes)).attachments ?? []).map((file) => ({ file, url: `${url}/${encodeURIComponent(file)}` }));
@@ -154,7 +162,7 @@ async function take({ card, links, had, stray, share }, bytes) {
   read.push(card.sourceId);
   if (!bytes) counts["bez pliku"] += 1;
   else if (result.text.length < 40) counts.puste += 1;
-  else if (result.text.length > had || (share < 1 && polishShare(result.text) > share && result.text.length > had * 0.8)) {
+  else if (size(result.text) > had || (share < 1 && polishShare(result.text) > share && size(result.text) > had * 0.8)) {
     const { id: _id, fetchedAt: _at, textSha256: _sha, ...rest } = card;
     const head = result.text.slice(0, 2_000);
     // Z zajawki pochodzą też sygnatura i data: są z innego orzeczenia, więc czyta się je z właściwej treści.
@@ -163,7 +171,7 @@ async function take({ card, links, had, stray, share }, bytes) {
     else if (rest.courtType === "AUTHORITY" && (share < 1 || !had)) rest.signatures = [authoritySignature(head) ?? rest.signatures[0]].filter(Boolean);
     gzip.write(`${packageLine(JSON.stringify({ card: { ...rest, date: rest.date ?? rulingDate(result.text.slice(0, 4_000)) }, text: result.text, links }))}\n`);
     counts.odczytane += 1;
-  }
+  } else counts["bez zmian"] += 1;
   return true;
 }
 // Maszyny nie zaczynają wszystkie naraz: serwisy urzędów odmawiają przy wielu połączeniach.

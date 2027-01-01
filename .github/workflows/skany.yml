@@ -180,6 +180,7 @@ jobs:
           mkdir "$RUNNER_TEMP/strony"
           if curl -fsSL --retry 5 -o "$RUNNER_TEMP/przed.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/prawo-obowiazujace/odczytane-skany.zip"; then unzip -oq "$RUNNER_TEMP/przed.zip" -d "$RUNNER_TEMP/strony"; fi
           node narzedzia/skany-aktow.mjs --polacz "$RUNNER_TEMP/pobrane" --wyjscie "$RUNNER_TEMP/strony"
+          if [ -z "$(ls -A "$RUNNER_TEMP/strony")" ]; then echo 'Żadnych stron'; exit 0; fi
           (cd "$RUNNER_TEMP/strony" && zip -qr "$RUNNER_TEMP/odczytane-skany.zip" .)
           gh release upload prawo-obowiazujace "$RUNNER_TEMP/odczytane-skany.zip" --clobber
       - name: Dokumenty do paczek
