@@ -1,11 +1,57 @@
 {
   "zrodlo": "DZU",
   "nazwa": "Dzienniki urzędowe województw — prawo miejscowe i rozstrzygnięcia nadzorcze",
-  "dokumentow": 0,
-  "bezTresci": 0,
-  "postep": "pełne pobieranie: rok 2027, lubelskie, pozycja 0; do ponowienia 3 (dziennik bez odpowiedzi); kontrola braków 2027-01-01: w źródle 0, uzupełniono 0",
-  "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
-  "zaktualizowano": null,
+  "dokumentow": 1701069,
+  "bezTresci": 7,
+  "postep": "pobrane w całości (2026-12-28) przez aplikację; do ponowienia 10 roczników dzienników bez odpowiedzi; kontrola braków w toku",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T21:05:28.000Z",
   "format": "lex-case-law/1",
-  "pliki": []
+  "pliki": [
+    {
+      "plik": "dzu-01.lexcl.gz",
+      "bajtow": 47199909,
+      "sha256": "4291d551436fad38e44f17f924240a88bfef33f5ff082f912a8bbc41d284cc0b"
+    },
+    {
+      "plik": "dzu-02.lexcl.gz",
+      "bajtow": 47208820,
+      "sha256": "f4b6c847878696c073e298eac294ba1366ae23494d27491eba21c4dde5e89960"
+    },
+    {
+      "plik": "dzu-03.lexcl.gz",
+      "bajtow": 47206244,
+      "sha256": "ffa5e1e9af77803ccdf9179307a02928ddf596cc9a36921995caf05206878bbf"
+    },
+    {
+      "plik": "dzu-04.lexcl.gz",
+      "bajtow": 47189847,
+      "sha256": "382e334821528a2e6e38c96c6571fc78a8f6b3ddb06af0c1f489e84092e32c82"
+    },
+    {
+      "plik": "dzu-05.lexcl.gz",
+      "bajtow": 47206990,
+      "sha256": "a9db97f67df1017bc96b8b96b481d589bfe189b4d4862a6d976399e8ccfc36ad"
+    },
+    {
+      "plik": "dzu-06.lexcl.gz",
+      "bajtow": 47218313,
+      "sha256": "e7a9258c0a8978ec5eaa2d8811bef3a449a75e364847f8298a9a93b1c6273825"
+    },
+    {
+      "plik": "dzu-07.lexcl.gz",
+      "bajtow": 47224638,
+      "sha256": "58fc3adc14adfbcb8a065459201bf325009370539bb5c5a5abb237569ccb0125"
+    },
+    {
+      "plik": "dzu-08.lexcl.gz",
+      "bajtow": 39475911,
+      "sha256": "166c7aadfe540a7ee5db32767f60e674ca602d64e6aa20a678b5e73fc8b5df39"
+    },
+    {
+      "plik": "dzu-nowe.lexcl.gz",
+      "bajtow": 5379,
+      "sha256": "35226a4c176ba99f0f9c41e548fd69600b81583310ed8c4985a5e2b0e2eadade"
+    }
+  ]
 }
