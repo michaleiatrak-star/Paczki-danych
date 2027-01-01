@@ -2,12 +2,16 @@ name: Prawo uchylone i dawne teksty jednolite
 
 on:
   schedule:
-    - cron: '41 2 * * 6'
+    # Codziennie: z ELI czytane jest tylko to, co uchylono albo zastąpiono od poprzedniego dnia.
+    - cron: '41 2 * * *'
   workflow_dispatch:
     inputs:
       minuty:
         description: 'Najdłuższy czas czytania z ELI'
         default: '240'
+      program:
+        description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
+        default: ''
 
 concurrency:
   group: prawo-uchylone
@@ -29,10 +33,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.7.0'
-      - name: Kod ostatniego wydania aplikacji
+      - name: Kod aplikacji
+        env:
+          WERSJA: ${{ inputs.program }}
         run: |
-          tag=$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)
-          echo "Wydanie $tag"
+          tag=${WERSJA:-$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)}
+          echo "Kod: $tag"
           cd "$RUNNER_TEMP"
           git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
           cd aplikacja
@@ -53,10 +59,27 @@ jobs:
           # Gdy wydanie istnieje, a jego pliku nie udało się pobrać, budowa od zera zastąpiłaby pełną bazę uboższą.
           if gh release view prawo-uchylone > /dev/null 2>&1; then echo "::error::Nie pobrano dotychczasowej bazy"; exit 1; fi
       - name: Odczyt z ELI
+        id: odczyt
+        env:
+          MINUTY: ${{ inputs.minuty || '240' }}
         run: |
-          node "$RUNNER_TEMP/aplikacja/app/lex-runtime/dist/law-history-build.js" "$RUNNER_TEMP/baza" --max-minutes ${{ inputs.minuty || '240' }} --lanes 4
+          set -o pipefail
+          kod="$RUNNER_TEMP/aplikacja/app/lex-runtime/dist"
+          if ! grep -q changesAt "$kod/law-history.js"; then
+            # Wydanie sprzed codziennych zmian czyta wykaz aktów raz w tygodniu: bez daty ostatniego odczytu zrobi to dzisiaj.
+            gunzip -c "$RUNNER_TEMP/baza/$PLIK" > "$RUNNER_TEMP/baza/law-history.sqlite"
+            node -e 'const { DatabaseSync } = require("node:sqlite"); const db = new DatabaseSync(process.argv[1]); db.exec("DELETE FROM meta WHERE key = \u0027listedAt\u0027"); db.close();' "$RUNNER_TEMP/baza/law-history.sqlite"
+          fi
+          node "$kod/law-history-build.js" "$RUNNER_TEMP/baza" --max-minutes "$MINUTY" --lanes 4 | tee "$RUNNER_TEMP/odczyt.txt"
+          if grep -qE 'LAW_HISTORY_UNCHANGED|"read":\{"read":0,"failed":0\}' "$RUNNER_TEMP/odczyt.txt"; then
+            echo "Bez zmian od poprzedniego odczytu"
+            echo "zmiany=nie" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "zmiany=tak" >> "$GITHUB_OUTPUT"
           node narzedzia/prawo-uchylone.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --baza "$RUNNER_TEMP/baza"
       - name: Publikacja
+        if: steps.odczyt.outputs.zmiany == 'tak'
         run: |
           opis=$(node -p "const d=require('./prawo-uchylone/opis.json'); d.nazwa+': '+d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
           if ! gh release view prawo-uchylone > /dev/null 2>&1; then gh release create prawo-uchylone --title "Prawo uchylone i dawne teksty jednolite" --notes "$opis"; fi

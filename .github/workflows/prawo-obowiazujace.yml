@@ -1,0 +1,95 @@
+name: Prawo obowiązujące
+
+on:
+  schedule:
+    # Codziennie: z ELI czytane jest tylko to, co ogłoszono albo zmieniono od poprzedniego dnia.
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+    inputs:
+      minuty:
+        description: 'Najdłuższy czas czytania z ELI'
+        default: '150'
+      program:
+        description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
+        default: ''
+
+concurrency:
+  group: prawo-obowiazujace
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  baza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 220
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROGRAM: michaleiatrak-star/Lex-machina-aplikacja
+      PLIK: core-law-seed.zip
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Kod aplikacji i mapy aktów
+        env:
+          WERSJA: ${{ inputs.program }}
+        run: |
+          tag=${WERSJA:-$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)}
+          echo "Kod: $tag"
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime core-law-ocr 'Wersja rozwojowa rozpakowana'
+          git checkout --quiet
+          cd app/lex-runtime
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+      - name: Dotychczasowa kopia
+        run: |
+          mkdir -p "$RUNNER_TEMP/kopia"
+          wydanie=$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)
+          # Własne wydanie; za pierwszym razem kopia z ostatniego wydania aplikacji.
+          for adres in "https://github.com/$GITHUB_REPOSITORY/releases/download/prawo-obowiazujace/$PLIK" "https://github.com/$PROGRAM/releases/download/$wydanie/$PLIK"; do
+            if curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/przed.zip" "$adres" && unzip -tq "$RUNNER_TEMP/przed.zip"; then
+              echo "Podstawa: $adres"
+              unzip -oq "$RUNNER_TEMP/przed.zip" -d "$RUNNER_TEMP/kopia"
+              node narzedzia/prawo-obowiazujace.mjs --kopia "$RUNNER_TEMP/kopia" --przed "$RUNNER_TEMP/przed.json" --wykaz
+              exit 0
+            fi
+            if gh release view prawo-obowiazujace > /dev/null 2>&1; then echo "::error::Nie pobrano dotychczasowej kopii"; exit 1; fi
+          done
+          echo "::error::Brak kopii, od której można zacząć"
+          exit 1
+      - name: Odczyt zmian z ELI
+        env:
+          MINUTY: ${{ inputs.minuty || '150' }}
+        run: |
+          kod="$RUNNER_TEMP/aplikacja"
+          node "$kod/app/lex-runtime/dist/core-law-seed-build.js" "$kod/Wersja rozwojowa rozpakowana" "$RUNNER_TEMP/kopia" --max-minutes "$MINUTY" --full-catalog --ocr-pages "$kod/core-law-ocr"
+          (cd "$RUNNER_TEMP/kopia" && zip -qr "$RUNNER_TEMP/$PLIK" .)
+          node narzedzia/prawo-obowiazujace.mjs --kopia "$RUNNER_TEMP/kopia" --przed "$RUNNER_TEMP/przed.json" --plik "$RUNNER_TEMP/$PLIK"
+      - name: Publikacja
+        run: |
+          # Kopia pamięta, kiedy i co sprawdzono, więc idzie do wydania także w dniu bez zmian.
+          opis=$(node -p "const d=require('./prawo-obowiazujace/opis.json'); d.nazwa+': '+d.aktow+' aktów. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
+          if ! gh release view prawo-obowiazujace > /dev/null 2>&1; then gh release create prawo-obowiazujace --title "Prawo obowiązujące" --notes "$opis"; fi
+          for proba in 1 2 3 4 5; do
+            if gh release upload prawo-obowiazujace "$RUNNER_TEMP/$PLIK" --clobber; then break; fi
+            if [ "$proba" = 5 ]; then exit 1; fi
+            sleep $((proba * 15))
+          done
+          gh release edit prawo-obowiazujace --notes "$opis"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- prawo-obowiazujace
+          git commit --quiet -m "Prawo obowiązujące: $(node -p "const d=require('./prawo-obowiazujace/opis.json'), z=d.ostatniaZmiana; d.aktow+' aktów, dodane '+z.dodane.length+', zmienione '+z.zmienione.length+', usunięte '+z.usuniete.length")"
+          for proba in 1 2 3 4 5 6 7 8; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5))
+            git pull --quiet --rebase origin main
+          done
+          exit 1

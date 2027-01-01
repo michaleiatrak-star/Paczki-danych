@@ -9,6 +9,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
 import tls from "node:tls";
 import { pathToFileURL } from "node:url";
@@ -28,6 +30,9 @@ const PART_BYTES = Number(arg("czesc-mb", "900")) * 1024 * 1024;
 // Tylko do prób: tyle wierszy i tylko przyrosty.
 const limit = Number(arg("limit", "0")) || Infinity;
 const additionsOnly = process.argv.includes("--tylko-przyrosty");
+// Cała baza od nowa, choć wystarczyłyby przyrosty; pliki NSA tylko do podanego dnia (do prób).
+const fresh = process.argv.includes("--od-nowa");
+const lastDay = arg("do", "") || "9999";
 
 const dist = (name) => import(pathToFileURL(path.join(app, "dist", `${name}.js`)).href);
 const copies = await dist("case-law-copies");
@@ -47,6 +52,8 @@ const finish = (changed) => {
 
 /** Części po latach: każdy rok ma własny plik, a rok większy od PART_BYTES kolejne. */
 const years = new Map();
+// Przyrost: dokumenty idą do własnej części, a części wcześniejsze zostają, jakie były.
+let addition = null;
 const parts = [];
 function openPart(year, number) {
   const file = `${name}-${year}${number > 1 ? `-${number}` : ""}.lexcl.gz`;
@@ -63,7 +70,7 @@ let stamp = new Date().toISOString();
 let total = 0;
 async function put(card, text) {
   const body = text && text.length > 40 ? text : null;
-  const year = /^(19[4-9]\d|20\d\d)-/u.exec(card.date ?? "")?.[1] ?? "bez-daty";
+  const year = addition ?? /^(19[4-9]\d|20\d\d)-/u.exec(card.date ?? "")?.[1] ?? "bez-daty";
   let part = years.get(year);
   if (!part || part.bytes >= PART_BYTES) {
     part?.gzip.end();
@@ -202,55 +209,87 @@ async function fromCopy(set) {
   return true;
 }
 
+/** Sprawy i identyfikatory orzeczeń już wydanych: przyrost odsyła do spraw, których sam nie zawiera. */
+const CASES = `${name}-sprawy.sqlite.gz`;
+let extra = [];
+let through = null;
+let grown = null;
+
+async function download(file, target) {
+  const { streamInThread } = await dist("file-stream-thread");
+  let etag = null;
+  let broken = 0;
+  for (;;) {
+    const bytes = fs.existsSync(target) ? fs.statSync(target).size : 0;
+    if (bytes >= file.size) break;
+    const end = await streamInThread(
+      { url: new URL(encodeURIComponent(file.name), nsa.NSA_FILES).toString(), headers: {}, target, from: Math.min(bytes, nsa.RESUME_LIMIT), held: bytes, size: file.size, etag, silentMs: 90_000, chunk: 8 * 1024 * 1024 },
+      () => true, () => undefined
+    );
+    if (end.changed) throw new Error(`Plik ${file.name} zmienił się w trakcie pobierania`);
+    etag = end.etag ?? etag;
+    broken = end.bytes > bytes ? 0 : broken + 1;
+    if (broken >= 5) throw end.error ?? new Error(`Pobieranie ${file.name} nie rusza z miejsca`);
+    if (end.bytes < file.size) {
+      log(`${file.name}: ${(end.bytes / 1e9).toFixed(2)} GB, przerwane (${end.error?.message ?? "koniec strumienia"})`);
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+    }
+  }
+  log(`${file.name}: pobrany`);
+}
+
+/** Kolejne przyrosty po dniu, do którego sięga wydana baza; null, gdy trzeba wziąć plik całej bazy. */
+function nsaAdditions(files, from) {
+  const found = [];
+  for (let day = from; ;) {
+    const next = nsa.nextNsaFile(files, day);
+    if (!next) return found;
+    if (next.full) return null;
+    found.push(next);
+    day = next.date;
+  }
+}
+
 async function fromNsa() {
   const host = new URL(nsa.NSA_FILES).hostname;
   // Serwer nie wysyła certyfikatu pośredniego; dobiera się go jak w przeglądarce, a główne pozostają systemowe.
   const pem = await (await dist("courts/tls-chain")).missingIntermediate(host);
   if (pem) tls.setDefaultCACertificates([...tls.getCACertificates("default"), pem]);
-  const files = nsa.nsaFiles(await (await fetch(nsa.NSA_FILES)).text());
+  const files = nsa.nsaFiles(await (await fetch(nsa.NSA_FILES)).text()).filter((file) => file.date <= lastDay);
   const full = files.filter((file) => file.full).at(-1);
   if (!full) throw new Error("NSA nie udostępnia teraz pliku całej bazy");
-  const additions = files.filter((file) => !file.full && file.date > full.date).reverse();
-  const wanted = additionsOnly ? additions : [...additions, full];
-  version = wanted.map((file) => `${file.name}:${file.size}`).join("|");
+  const held = fresh || !before?.stanDo ? null : nsaAdditions(files, before.stanDo);
+  if (held && !held.length) return false;
+  if (!held && !fresh && before && !before.stanDo) log("wydana baza nie ma jeszcze pliku spraw: pełna budowa");
   label = "Centralna Baza Orzeczeń Sądów Administracyjnych (NSA i WSA)";
   origin = `${nsa.NSA_FILES}, pobrano ${new Date().toISOString().slice(0, 10)}`;
-  note = `Plik całej bazy z ${full.date}${additions.length ? ` i przyrosty do ${additions[0].date}` : ""}.`;
-  if (before?.wersja === version) return false;
-  stamp = `${wanted[0].date}T00:00:00.000Z`;
   const work = arg("robocze", fs.mkdtempSync(path.join(os.tmpdir(), "nsa-")));
   fs.mkdirSync(work, { recursive: true });
-  const { streamInThread } = await dist("file-stream-thread");
-  const held = [];
+  const database = path.join(work, "sprawy.sqlite");
+  if (held) {
+    const reply = await fetch(`${releases}/${name}/${CASES}`);
+    if (!reply.ok) throw new Error(`Plik spraw: HTTP ${reply.status}`);
+    await pipeline(Readable.fromWeb(reply.body), createGunzip(), fs.createWriteStream(database));
+  }
+  const cases = new DatabaseSync(database);
+  cases.exec("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; CREATE TABLE IF NOT EXISTS cases (sprawa TEXT PRIMARY KEY, row TEXT NOT NULL) WITHOUT ROWID; CREATE TABLE IF NOT EXISTS held (id TEXT PRIMARY KEY) WITHOUT ROWID;");
+  const keep = cases.prepare(`INSERT OR ${held ? "REPLACE" : "IGNORE"} INTO cases (sprawa, row) VALUES (?, ?)`);
+  const find = cases.prepare("SELECT row FROM cases WHERE sprawa = ?");
+  const known = cases.prepare("SELECT 1 FROM held WHERE id = ?");
+  const mark = cases.prepare("INSERT OR IGNORE INTO held (id) VALUES (?)");
+  const additions = files.filter((file) => !file.full && file.date > full.date).reverse();
+  // Cała baza: przyrosty idą przed nią, bo nowsza wersja orzeczenia wyprzedza starszą. Same przyrosty: od najstarszego.
+  const wanted = held ?? (additionsOnly ? additions : [...additions, full]);
+  through = held ? wanted.at(-1).date : wanted[0].date;
+  version = held ? `${wanted.map((file) => `${file.name}:${file.size}`).reverse().join("|")}|${before.wersja}` : wanted.map((file) => `${file.name}:${file.size}`).join("|");
+  stamp = `${through}T00:00:00.000Z`;
+  const targets = [];
   for (const [index, file] of wanted.entries()) {
-    const target = path.join(work, `${index}.tgz`);
-    let etag = null;
-    let broken = 0;
-    for (;;) {
-      const bytes = fs.existsSync(target) ? fs.statSync(target).size : 0;
-      if (bytes >= file.size) break;
-      const end = await streamInThread(
-        { url: new URL(encodeURIComponent(file.name), nsa.NSA_FILES).toString(), headers: {}, target, from: Math.min(bytes, nsa.RESUME_LIMIT), held: bytes, size: file.size, etag, silentMs: 90_000, chunk: 8 * 1024 * 1024 },
-        () => true, () => undefined
-      );
-      if (end.changed) throw new Error(`Plik ${file.name} zmienił się w trakcie pobierania`);
-      etag = end.etag ?? etag;
-      broken = end.bytes > bytes ? 0 : broken + 1;
-      if (broken >= 5) throw end.error ?? new Error(`Pobieranie ${file.name} nie rusza z miejsca`);
-      if (end.bytes < file.size) {
-        log(`${file.name}: ${(end.bytes / 1e9).toFixed(2)} GB, przerwane (${end.error?.message ?? "koniec strumienia"})`);
-        await new Promise((resolve) => setTimeout(resolve, 10_000));
-      }
-    }
-    log(`${file.name}: pobrany`);
-    held.push(target);
+    targets.push(path.join(work, `${index}.tgz`));
+    await download(file, targets[index]);
   }
   // Orzeczenie nie ma sygnatury; jest ona w wierszu sprawy, w dowolnym miejscu pliku. Najpierw czyta się sprawy.
-  const cases = new DatabaseSync(path.join(work, "sprawy.sqlite"));
-  cases.exec("PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; CREATE TABLE cases (sprawa TEXT PRIMARY KEY, row TEXT NOT NULL) WITHOUT ROWID;");
-  const keep = cases.prepare("INSERT OR IGNORE INTO cases (sprawa, row) VALUES (?, ?)");
-  const find = cases.prepare("SELECT row FROM cases WHERE sprawa = ?");
-  for (const file of held) {
+  for (const file of targets) {
     for await (const part of nsa.tarParts(file)) {
       cases.exec("BEGIN");
       for (const line of gunzipSync(part).toString("utf8").split("\n")) {
@@ -262,11 +301,12 @@ async function fromNsa() {
     }
   }
   log(`spraw: ${cases.prepare("SELECT COUNT(*) AS n FROM cases").get().n}`);
-  // Przyrosty idą przed plikiem całej bazy: nowsza wersja orzeczenia wyprzedza starszą.
-  const seen = new Set();
   let unjoined = 0;
-  for (const file of held) {
+  let replaced = 0;
+  for (const [index, file] of targets.entries()) {
+    if (held) addition = `przyrost-${wanted[index].date}`;
     for await (const part of nsa.tarParts(file)) {
+      cases.exec("BEGIN");
       for (const line of gunzipSync(part).toString("utf8").split("\n")) {
         if (!line.trim()) continue;
         const row = JSON.parse(line);
@@ -274,20 +314,32 @@ async function fromNsa() {
         const matter = find.get(String(row.metadata.sprawa));
         if (!matter) { unjoined += 1; continue; }
         const { card, text } = nsa.nsaRuling(row, JSON.parse(matter.row));
-        if (seen.has(card.sourceId)) continue;
-        seen.add(card.sourceId);
+        if (known.get(card.sourceId)) {
+          if (!held) continue;
+          replaced += 1;
+        }
+        mark.run(card.sourceId);
         await put(card, text);
         if (total >= limit) break;
       }
+      cases.exec("COMMIT");
       if (total >= limit) break;
     }
   }
   cases.close();
-  state = { state: "CBOSA:NSA", cursor: { file: null, etag: null, bytes: 0, downloadedAt: null, step: "DOWNLOAD", part: 0, rulings: total, replaced: 0, through: wanted[0].date, completedAt: new Date().toISOString() } };
-  if (unjoined) note += ` Bez sygnatury w pliku NSA, więc pominięte: ${unjoined}.`;
+  log(`zapisane: ${total}, w tym nowsze wersje wydanych wcześniej: ${replaced}; bez sygnatury: ${unjoined}`);
+  if (unjoined > total * 0.05) throw new Error(`Bez sygnatury: ${unjoined} z ${total + unjoined}; plik spraw nie pasuje do przyrostu`);
+  for (const file of targets) fs.rmSync(file);
+  await pipeline(fs.createReadStream(database), createGzip({ level: 6 }), fs.createWriteStream(path.join(output, CASES)));
+  extra = [CASES];
+  const rulings = (held ? before.dokumentow : 0) + total - replaced;
+  const skipped = (held ? before.pominiete ?? 0 : 0) + unjoined;
+  note = `Stan: ${through}. Plik całej bazy i przyrosty NSA; nowszy przyrost dochodzi jako osobna część i zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu.`;
+  if (skipped) note += ` Bez sygnatury w pliku NSA, więc pominięte: ${skipped}.`;
+  state = { state: "CBOSA:NSA", cursor: { file: null, etag: null, bytes: 0, downloadedAt: null, step: "DOWNLOAD", part: 0, rulings, replaced: 0, through, completedAt: new Date().toISOString() } };
+  grown = held ? { dokumentow: rulings, pominiete: skipped } : { dokumentow: total, pominiete: skipped };
   return true;
 }
-
 const SOURCES = { SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
 if (!SOURCES[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(SOURCES).join(", ")}`);
 if (!(await SOURCES[source]())) {
@@ -297,7 +349,8 @@ if (!(await SOURCES[source]())) {
 for (const part of years.values()) part.gzip.end();
 await Promise.all(parts.map((part) => part.done));
 if (!total) throw new Error("Źródło nie dało żadnego dokumentu");
-if (before?.czesci && limit === Infinity && total < before.dokumentow * 0.95) throw new Error(`Baza zmalała z ${before.dokumentow} do ${total} dokumentów; części zostają bez zmian`);
+const appended = Boolean(addition);
+if (before?.czesci && !appended && limit === Infinity && total < before.dokumentow * 0.95) throw new Error(`Baza zmalała z ${before.dokumentow} do ${total} dokumentów; części zostają bez zmian`);
 
 const sha = (file) => new Promise((resolve, reject) => {
   const hash = createHash("sha256");
@@ -313,7 +366,9 @@ if (result.invalid || !result.imported || result.imported + result.skipped !== t
 log(`próba importu ${tried.file}: wczytane ${result.imported}, powtórzone ${result.skipped}`);
 
 const old = new Map((before?.czesci ?? []).map((part) => [part.plik, part.sha256]));
-const listed = [];
+const listed = appended ? before.czesci.filter((part) => part.plik !== `${name}-stan.lexcl.gz`) : [];
+// Ten sam przyrost wydany ponownie zastępuje swoją wcześniejszą część.
+for (const part of parts) { const at = listed.findIndex((item) => item.plik === part.file); if (at >= 0) listed.splice(at, 1); }
 const names = parts.sort((a, b) => a.file.localeCompare(b.file, "pl", { numeric: true }));
 for (const part of names) {
   const file = path.join(output, part.file);
@@ -332,6 +387,6 @@ if (state) {
   note += ` Plik ${file} wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.`;
   listed.push({ plik: file, dokumentow: 0, bezTresci: 0, bajtow: fs.statSync(path.join(output, file)).size, sha256: await sha(path.join(output, file)), adres: `${releases}/${name}/${file}` });
 }
-fs.writeFileSync(infoPath, `${JSON.stringify({ zrodlo: source, nazwa: label, dokumentow: total, pochodzenie: origin, uwaga: note, wersja: version, zaktualizowano: new Date().toISOString(), format: "lex-case-law/1", czesci: listed }, null, 2)}\n`);
-log(`${total} dokumentów w ${parts.length} częściach, ${(parts.reduce((sum, part) => sum + part.bytes, 0) / 1e9).toFixed(2)} GB`);
+fs.writeFileSync(infoPath, `${JSON.stringify({ zrodlo: source, nazwa: label, dokumentow: grown?.dokumentow ?? total, pochodzenie: origin, uwaga: note, wersja: version, ...(through ? { stanDo: through, pominiete: grown.pominiete, pomocnicze: extra } : {}), zaktualizowano: new Date().toISOString(), format: "lex-case-law/1", czesci: listed }, null, 2)}\n`);
+log(`${appended ? "dopisane: " : ""}${total} dokumentów w ${parts.length} częściach, ${(parts.reduce((sum, part) => sum + part.bytes, 0) / 1e9).toFixed(2)} GB`);
 finish("tak");
