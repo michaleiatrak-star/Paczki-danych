@@ -1,0 +1,72 @@
+name: Rwanda
+
+on:
+  schedule:
+    # Codziennie: wykaz portalu, a teksty tylko nowych i zmienionych dokumentów.
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+    inputs:
+      minuty:
+        description: 'Najdłuższy czas pobierania'
+        default: '320'
+      program:
+        description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
+        default: ''
+
+concurrency:
+  group: rwanda
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  baza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROGRAM: michaleiatrak-star/Lex-machina-aplikacja
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Kod aplikacji
+        env:
+          WERSJA: ${{ inputs.program }}
+        run: |
+          tag=${WERSJA:-$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)}
+          echo "Kod: $tag"
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime
+          git checkout --quiet
+          cd app/lex-runtime
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+      - name: Wykaz i teksty
+        id: baza
+        env:
+          MINUTY: ${{ inputs.minuty || '320' }}
+        run: |
+          kod="$RUNNER_TEMP/aplikacja/app/lex-runtime"
+          # Wydania sprzed gotowych baz kraju nie umieją ich wyeksportować.
+          if ! grep -q exportLines "$kod/dist/national-rag/store.js"; then echo "To wydanie aplikacji nie ma eksportu bazy kraju"; exit 0; fi
+          node narzedzia/kraj.mjs --app "$kod" --kraj RW --robocze "$RUNNER_TEMP/robocze" --minuty "$MINUTY"
+      - name: Publikacja
+        if: steps.baza.outputs.zmiany == 'tak'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- rwanda
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Rwanda: $(node -p "['akty','wytyczne','orzeczenia','uchylone'].map((n)=>{const d=require('./rwanda/'+n+'/opis.json'); return n+' '+(d.dokumentow-d.bezTresci)+' z '+d.dokumentow}).join(', ')")"
+          for proba in 1 2 3 4 5 6 7 8; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5))
+            git pull --quiet --rebase origin main
+          done
+          exit 1
