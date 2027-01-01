@@ -345,10 +345,8 @@ async function fromSn() {
   const { snRulings, snTexts } = await import("./sn.mjs");
   const reader = { verifier: await dist("case-law-verifier"), sync: await dist("case-law-sync"), plain: (await dist("eli/readers")).plainText };
   const ids = `${name}-id.txt.gz`;
-  // Po wielu przyrostach baza powstaje od nowa: mniej plików do wczytania i poprawione przez SN teksty.
-  const additions = (before?.czesci ?? []).filter((part) => part.plik.includes("-przyrost-")).length;
   const known = new Set();
-  if (before?.stanDo && !fresh && additions < 60) {
+  if (before?.stanDo && !fresh) {
     const reply = await fetch(`${releases}/${name}/${ids}`);
     if (!reply.ok) throw new Error(`Wykaz wydanych orzeczeń: HTTP ${reply.status}`);
     for (const id of gunzipSync(Buffer.from(await reply.arrayBuffer())).toString("utf8").split("\n")) if (id) known.add(id);
@@ -371,7 +369,8 @@ async function fromSn() {
   label = "Sąd Najwyższy";
   origin = "publiczny interfejs repozytorium orzeczeń SN (repozytorium2.sn.pl)";
   version = `sn-${through}`;
-  state = { state: "SN", cursor: { phase: "INCREMENTAL", day: new Date(Date.parse(through) - 60 * 86_400_000).toISOString().slice(0, 10), page: 1, since: stamp } };
+  // Dopóki paczka nie jest pełna, aplikacja sama dobiera resztę.
+  if (left.size < hits.length * 0.01) state = { state: "SN", cursor: { phase: "INCREMENTAL", day: new Date(Date.parse(through) - 60 * 86_400_000).toISOString().slice(0, 10), page: 1, since: stamp } };
   note = `Stan: ${through}. Nowe orzeczenia dochodzą codziennie jako osobne części.`;
   if (left.size) note += ` Do dobrania w następnym przebiegu: ${left.size}.`;
   grown = { dokumentow: known.size, pominiete: left.size };
