@@ -1,11 +1,16 @@
 {
   "zrodlo": "CBOSA",
   "nazwa": "Centralna Baza Orzeczeń Sądów Administracyjnych (NSA i WSA)",
-  "dokumentow": 2364866,
+  "dokumentow": 2363394,
   "pochodzenie": "https://baza-orzeczenia.nsa.gov.pl/, pobrano 2027-01-01",
-  "uwaga": "Plik całej bazy z 2026-12-23 i przyrosty do 2026-12-30. Plik cbosa-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
-  "wersja": "2026-12-30_przyrost.tgz:16504689|2026-12-23_pełna_baza.tgz:9139929521",
-  "zaktualizowano": "2027-01-01T16:19:39.511Z",
+  "uwaga": "Stan: 2026-12-23. Plik całej bazy i przyrosty NSA; nowszy przyrost dochodzi jako osobna część i zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu. Plik cbosa-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "2026-12-23_pełna_baza.tgz:9139929521",
+  "stanDo": "2026-12-23",
+  "pominiete": 0,
+  "pomocnicze": [
+    "cbosa-sprawy.sqlite.gz"
+  ],
+  "zaktualizowano": "2027-01-01T18:57:45.318Z",
   "format": "lex-case-law/1",
   "czesci": [
     {
@@ -13,7 +18,7 @@
       "dokumentow": 2,
       "bezTresci": 0,
       "bajtow": 5879,
-      "sha256": "abc7efe882886c694b5c18772f19192328f8425887ca9662c20d1f9ce24a60fb",
+      "sha256": "571049590a3f1619403e97b7a9445586b86fcf49a699ca06d9c3c3b77831808b",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1980.lexcl.gz"
     },
     {
@@ -21,15 +26,15 @@
       "dokumentow": 191,
       "bezTresci": 0,
       "bajtow": 349112,
-      "sha256": "a4fe427b45e06a20c7dafe2a81ba44aec0d4b5eef6bdb64887211ea7fd7d89ba",
+      "sha256": "7ad319695017808687398be10cabd0a63a786ad168ed8f36d7ed177a06812bf3",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1981.lexcl.gz"
     },
     {
       "plik": "cbosa-1982.lexcl.gz",
       "dokumentow": 274,
       "bezTresci": 0,
-      "bajtow": 373628,
-      "sha256": "1bd3616b524969864937cef8c1aa46b88ba62c61d621850c4eb9bfdc7fb18627",
+      "bajtow": 373627,
+      "sha256": "9b4246a181a9246affac4c5392bcbefe11ba7df4ad9ba7045d79e0419fd46e79",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1982.lexcl.gz"
     },
     {
@@ -37,15 +42,15 @@
       "dokumentow": 415,
       "bezTresci": 0,
       "bajtow": 475459,
-      "sha256": "3649f8a8ddbcccbb5769129e2913c08cf4992e38932d7601fad7c71dd57b3249",
+      "sha256": "99c9a94574dc7c28c71c66ff3685aeaab8a463d42739e2e4da9d39ce3b79e29e",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1983.lexcl.gz"
     },
     {
       "plik": "cbosa-1984.lexcl.gz",
       "dokumentow": 304,
       "bezTresci": 0,
-      "bajtow": 420672,
-      "sha256": "cbf231355b8a63395af154a8db956d86e95a6e458a37ccf5adde11478b8bf306",
+      "bajtow": 420671,
+      "sha256": "035f354ad942c86a0be897b80620213005bb51554aec975300e6d55abc522cd6",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1984.lexcl.gz"
     },
     {
@@ -53,15 +58,15 @@
       "dokumentow": 456,
       "bezTresci": 0,
       "bajtow": 410895,
-      "sha256": "139fed59dba01f3a3f7ab78d4337e1cdee1654938ce0a3588c09fe2485d552cd",
+      "sha256": "ade70b6147b4831af664b251df3563cda608b584bccf47f07093a386ca0f3fe7",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1985.lexcl.gz"
     },
     {
       "plik": "cbosa-1986.lexcl.gz",
       "dokumentow": 472,
       "bezTresci": 0,
-      "bajtow": 474022,
-      "sha256": "f76be643a45184085e806fd54574e080b612964132cc1470e87a46d56df9cd5d",
+      "bajtow": 474020,
+      "sha256": "9984c492b46ea346de5dc11ad5fafc2ce56681ff3dfe5298ba92dbb25905b8b9",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1986.lexcl.gz"
     },
     {
@@ -69,7 +74,7 @@
       "dokumentow": 535,
       "bezTresci": 0,
       "bajtow": 559211,
-      "sha256": "e1c80bc58ac276602178866692bd71accc69aad1da965726fa936f02522fea77",
+      "sha256": "df62daddd133191a186cc2bac203a9208ba218f86f010d55ae1c92fc26917ebd",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1987.lexcl.gz"
     },
     {
@@ -77,7 +82,7 @@
       "dokumentow": 596,
       "bezTresci": 0,
       "bajtow": 636539,
-      "sha256": "5314f9b8468df1caca05632933e6d468a2a6ac13460862a86be2e5c7609dbe14",
+      "sha256": "8257ff65f515939aa00b6e2a3a5384f2452be31ca6dd01d3ab27824a2c94e688",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1988.lexcl.gz"
     },
     {
@@ -85,7 +90,7 @@
       "dokumentow": 482,
       "bezTresci": 0,
       "bajtow": 501202,
-      "sha256": "6feabe9a554dbe83c9e9a3297402779f5340bef42ab118e8c525b23b61f1fbfe",
+      "sha256": "77484a98fd65730f44f3da91275111d4e9cfa1d48fe1bce628430ce4e5a75042",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1989.lexcl.gz"
     },
     {
@@ -93,7 +98,7 @@
       "dokumentow": 324,
       "bezTresci": 0,
       "bajtow": 350064,
-      "sha256": "4e4904dfbacadb16758a12480ad831f2ef540f4229bdc2ed855edfbd13ac8995",
+      "sha256": "ee1853b13257a1882708fe9ffb3efba841bbaa0d2110855995b21477c9a8d017",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1990.lexcl.gz"
     },
     {
@@ -101,295 +106,295 @@
       "dokumentow": 585,
       "bezTresci": 0,
       "bajtow": 890773,
-      "sha256": "ff21330958e7bd09c4feaa5f7626bcdaa9ab963c014dc4acf2e480e9894aac0b",
+      "sha256": "a309b235c5d9a0e5795865cb00b70c3dd0a4be231ef05d1d1afbdafe761e9939",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1991.lexcl.gz"
     },
     {
       "plik": "cbosa-1992.lexcl.gz",
       "dokumentow": 885,
       "bezTresci": 0,
-      "bajtow": 1447140,
-      "sha256": "ee1a94a8e0748e29126027cc42cb04dffe5d737008dd2f472c0a120743a993cf",
+      "bajtow": 1447139,
+      "sha256": "d2217754ce4f6e5346fd02450fc9830bc32ebcb2d944eb47f2d39b8ff4f7a00e",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1992.lexcl.gz"
     },
     {
       "plik": "cbosa-1993.lexcl.gz",
       "dokumentow": 1132,
       "bezTresci": 1,
-      "bajtow": 1697784,
-      "sha256": "d771eb3ec2d44f223aefde2fd4e7cf0d7d6f2453c3bc456910faf7897a554d79",
+      "bajtow": 1697773,
+      "sha256": "46936cfac59f02d3100b0b32a085da1be6f75f1f96cf01807207289f06bacf36",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1993.lexcl.gz"
     },
     {
       "plik": "cbosa-1994.lexcl.gz",
       "dokumentow": 1486,
       "bezTresci": 0,
-      "bajtow": 2312350,
-      "sha256": "21673bf53115607293982fbdfa0b55ee4ce51852b1d02cf16df4a41f28584d4c",
+      "bajtow": 2312349,
+      "sha256": "b5f9f4aee5842b49d4e1c5b0db46c8c83687607e0b7d92a9fef5b2120f35c276",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1994.lexcl.gz"
     },
     {
       "plik": "cbosa-1995.lexcl.gz",
       "dokumentow": 1511,
       "bezTresci": 0,
-      "bajtow": 2620929,
-      "sha256": "cd5a751b0827eb72d30c5e986c961e9534bdf13f6abe46ff22010e23948f23ac",
+      "bajtow": 2620928,
+      "sha256": "44713af6c5f4dd7f3a2350903de2bafe4e5d7799812bb30ab81901b2713c2edb",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1995.lexcl.gz"
     },
     {
       "plik": "cbosa-1996.lexcl.gz",
       "dokumentow": 1611,
       "bezTresci": 0,
-      "bajtow": 3042117,
-      "sha256": "e64c54b90ae7d6f779c1097801fbd45d7473fd1f026475cd65931f15293c03f7",
+      "bajtow": 3042121,
+      "sha256": "eb98a2655091feac81277790063331ca21117bed95e3bab18f1188caf6f2ae92",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1996.lexcl.gz"
     },
     {
       "plik": "cbosa-1997.lexcl.gz",
       "dokumentow": 1734,
       "bezTresci": 0,
-      "bajtow": 3248600,
-      "sha256": "22860f97417e5d228ebd7f94ad47eae4b480e15f89e27137f95badeabcadbe1b",
+      "bajtow": 3248607,
+      "sha256": "cf2c3dcca9b59fea24755f6aa53adc9895ab88c1fa8ab4d32b042c273d93361e",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1997.lexcl.gz"
     },
     {
       "plik": "cbosa-1998.lexcl.gz",
       "dokumentow": 1881,
       "bezTresci": 1,
-      "bajtow": 4455974,
-      "sha256": "28dc75864bb1b5d25a88b52256265bb438a5ea0643cbeca97ae29031ca48c206",
+      "bajtow": 4455968,
+      "sha256": "de6fe020e990a43bb0a97a104ed057f5e6ad745a1cd2303cab070efedf747ec7",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1998.lexcl.gz"
     },
     {
       "plik": "cbosa-1999.lexcl.gz",
       "dokumentow": 1648,
       "bezTresci": 0,
-      "bajtow": 4803217,
-      "sha256": "28f4fd2b49654a4a89449961b85dc7fc5f7831605cdea3edd4b6a9566c063f4a",
+      "bajtow": 4803216,
+      "sha256": "f890d9d35a8c53abc49227351fe41bd4a4073b9002e9aca7b70a466d417a2f75",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-1999.lexcl.gz"
     },
     {
       "plik": "cbosa-2000.lexcl.gz",
       "dokumentow": 1575,
       "bezTresci": 1,
-      "bajtow": 5415533,
-      "sha256": "801e6357101a15925b9a2539ab4a62154a81ae26481d1fbd5191353c0f9a8125",
+      "bajtow": 5415523,
+      "sha256": "46bf5462f4a7977e81fada64819e46c2c2b9b5017e8cbf1474dedb2eb7e94d99",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2000.lexcl.gz"
     },
     {
       "plik": "cbosa-2001.lexcl.gz",
       "dokumentow": 1389,
       "bezTresci": 0,
-      "bajtow": 4967660,
-      "sha256": "3830e5cb0aba015111746c640d2c98b70c9a80ba91097da2764c0776a7d11eb6",
+      "bajtow": 4967647,
+      "sha256": "1e451a55c6f8cf4c83c326b5ac3b341c7d73852a126b9647c735e547f3f654ce",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2001.lexcl.gz"
     },
     {
       "plik": "cbosa-2002.lexcl.gz",
       "dokumentow": 1419,
       "bezTresci": 0,
-      "bajtow": 5235627,
-      "sha256": "2a4a206d0c3833787461d27601394a583377a6fb529a08906e936d96fc6fe8b2",
+      "bajtow": 5235632,
+      "sha256": "d44a5dea1d31a420cc39801c2cae0605f13830f9592377ecffbe9cfd53745169",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2002.lexcl.gz"
     },
     {
       "plik": "cbosa-2003.lexcl.gz",
       "dokumentow": 1177,
       "bezTresci": 0,
-      "bajtow": 4407805,
-      "sha256": "1fb3ceae98f16f8af8397a80fa66e9fb1f55b304b5340fd8a9793d9a29b53c48",
+      "bajtow": 4407799,
+      "sha256": "8d7da645dc6f7e79c46f58ca7ef8bc6f21794a8365edd56b3129dc2f1885147c",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2003.lexcl.gz"
     },
     {
       "plik": "cbosa-2004.lexcl.gz",
       "dokumentow": 58721,
       "bezTresci": 1,
-      "bajtow": 133123495,
-      "sha256": "cdcae992f9d8cf8f2d47f77f179a56df6d604f24032c00cf7dd1efbeb96e6712",
+      "bajtow": 133122525,
+      "sha256": "6fc6baeaa5368cbcd9f85ba6cc17a7212b0371976e018223e4796d96d68e218a",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2004.lexcl.gz"
     },
     {
       "plik": "cbosa-2005.lexcl.gz",
       "dokumentow": 66545,
       "bezTresci": 1,
-      "bajtow": 191840057,
-      "sha256": "e74eb4b63247ab982c444f8ffaaee23ab6868a58cb14fd0716476c61c481063c",
+      "bajtow": 191838928,
+      "sha256": "1aa29b8c2554b863874d24e125cf49d72c9f6a5b1d028aae9fbdcc521dc44db8",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2005.lexcl.gz"
     },
     {
       "plik": "cbosa-2006.lexcl.gz",
       "dokumentow": 65419,
       "bezTresci": 2,
-      "bajtow": 225289093,
-      "sha256": "ef55ebf15887c1c3426c556cd9ed3be037b23e8ea35f7c1f0d5fa4f6a5cbaf8e",
+      "bajtow": 225288193,
+      "sha256": "9bac114b79202a8541ad0ca03f5e4cb90f6ddcb76f9c0d6111afb4f436c79307",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2006.lexcl.gz"
     },
     {
       "plik": "cbosa-2007.lexcl.gz",
       "dokumentow": 70121,
       "bezTresci": 9,
-      "bajtow": 239253287,
-      "sha256": "7a9a8faa5a7a9edf276a18ca21b838e0a91c88b5985c1813716467938bd665f1",
+      "bajtow": 239251916,
+      "sha256": "2fc47ea6efafbc608a6eedcc5411f2235032fbb1162880ffa41409686289983d",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2007.lexcl.gz"
     },
     {
       "plik": "cbosa-2008.lexcl.gz",
       "dokumentow": 93313,
       "bezTresci": 1,
-      "bajtow": 264616409,
-      "sha256": "220b718b213beed02372451e73e6357585a66dcc8e967615ec1a45d4b972cb7c",
+      "bajtow": 264616285,
+      "sha256": "65a32adb76eebe6d124142b932a393d2b960f14d67bc62469aa7b252371aed7f",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2008.lexcl.gz"
     },
     {
       "plik": "cbosa-2009.lexcl.gz",
       "dokumentow": 96107,
       "bezTresci": 3,
-      "bajtow": 282044962,
-      "sha256": "f4bf9fe1da544ca6f36327036cb3fc8eb561a358707e7627044cf718098de57d",
+      "bajtow": 282043555,
+      "sha256": "646177183f8d95cd1c08f65065bdf3ed53370ff5967d5c3fe28772886db56366",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2009.lexcl.gz"
     },
     {
       "plik": "cbosa-2010.lexcl.gz",
       "dokumentow": 104630,
       "bezTresci": 0,
-      "bajtow": 331126048,
-      "sha256": "90a6ca5273ab95dd4880c5e99f2794787bdbac8e1d9cb9bed7f6c7b65bc2873f",
+      "bajtow": 331123759,
+      "sha256": "c6497f0a324977e559163d3991d55a1bc4b841b15390d19b4f03d1b83d8a411e",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2010.lexcl.gz"
     },
     {
       "plik": "cbosa-2011.lexcl.gz",
       "dokumentow": 113183,
       "bezTresci": 0,
-      "bajtow": 368657366,
-      "sha256": "970ae7aec518e84e270cea474a795026a19fd20990856348bc592b42d72b0fc5",
+      "bajtow": 368658741,
+      "sha256": "5f7a77da7642a320ed3e1c772b30e186dd1d4ec51c96454d1e2973b4ec5ad3e8",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2011.lexcl.gz"
     },
     {
       "plik": "cbosa-2012.lexcl.gz",
       "dokumentow": 118670,
       "bezTresci": 0,
-      "bajtow": 416446553,
-      "sha256": "038d2bcaa6535826754f8c6abd51d4d0a3cabf68d169a30682000cbe582f5127",
+      "bajtow": 416445220,
+      "sha256": "1c3bba972bba12dd38f6c2208e2f0df1f4eb46059966211cef1362c303483a45",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2012.lexcl.gz"
     },
     {
       "plik": "cbosa-2013.lexcl.gz",
       "dokumentow": 130220,
       "bezTresci": 0,
-      "bajtow": 471003934,
-      "sha256": "8a5325b459379001985d533c068fc3a2efb2b5cdd71e114a70c78f6d2ac990e0",
+      "bajtow": 471003885,
+      "sha256": "ce9f7d7444dc5952aee1cdc1252500836bba8d365d240716fbcbef4a44e3119d",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2013.lexcl.gz"
     },
     {
       "plik": "cbosa-2014.lexcl.gz",
       "dokumentow": 143547,
       "bezTresci": 0,
-      "bajtow": 497369964,
-      "sha256": "9c4982013714c6223cc48a1600b5f7f3858feb477ae65d6d2db777d536153a0d",
+      "bajtow": 497369489,
+      "sha256": "15a52287902b4c72bdf279e6e03d3567e23bba34fd1d67312b19416d38499bda",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2014.lexcl.gz"
     },
     {
       "plik": "cbosa-2015.lexcl.gz",
       "dokumentow": 146259,
       "bezTresci": 0,
-      "bajtow": 540957286,
-      "sha256": "4a11da72224d2690f8a724db46ee21b0242170bb1ec64bdebf49846e84cfb311",
+      "bajtow": 540930863,
+      "sha256": "fad61e6574365b1bbd5657de56d06aebebfbabd631fb728d19a53aa0f22f0c3b",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2015.lexcl.gz"
     },
     {
       "plik": "cbosa-2016.lexcl.gz",
       "dokumentow": 150205,
       "bezTresci": 0,
-      "bajtow": 567924283,
-      "sha256": "c8af84300496f366d591db0d19e24a7081d2e697f46d96d1515edc050a935025",
+      "bajtow": 567918919,
+      "sha256": "21aa3370710a94193f157266f0c610bdce16b5d49816d35bc105e40c9f1699b9",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2016.lexcl.gz"
     },
     {
       "plik": "cbosa-2017.lexcl.gz",
       "dokumentow": 141633,
       "bezTresci": 0,
-      "bajtow": 573238973,
-      "sha256": "b4a36e0baf7d1de67587f98d74b0f48f2a2974ef4105a51ff82def4df98aca32",
+      "bajtow": 573231521,
+      "sha256": "71ef0b1ca5d1f5cf085f21443e04e3cb5b45aa474a06b921b38e0f3c53fef948",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2017.lexcl.gz"
     },
     {
       "plik": "cbosa-2018.lexcl.gz",
-      "dokumentow": 120221,
+      "dokumentow": 120203,
       "bezTresci": 0,
-      "bajtow": 517412267,
-      "sha256": "84675227aacb85672aa8462eccabd6c77985000402df9f51a06e6c05dce11e15",
+      "bajtow": 517318551,
+      "sha256": "e7deaf522ff59da704235e42006b6b174699c95585395f25bda496ba74a6ada5",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2018.lexcl.gz"
     },
     {
       "plik": "cbosa-2019.lexcl.gz",
-      "dokumentow": 87840,
+      "dokumentow": 87797,
       "bezTresci": 0,
-      "bajtow": 453078860,
-      "sha256": "366c888175c2c12e9f8e0113b003659728d78c49e536d8b0825a2319311f0b60",
+      "bajtow": 452924047,
+      "sha256": "2ec29cc6d10ca49696e8566570e8906e45c1469ef4b2fc266a67c81460034c83",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2019.lexcl.gz"
     },
     {
       "plik": "cbosa-2020.lexcl.gz",
-      "dokumentow": 77117,
+      "dokumentow": 77084,
       "bezTresci": 0,
-      "bajtow": 404954467,
-      "sha256": "ba3770db6bbd273f46a34829a445a9b8d1ba6a2d10e680acab168b12c378bd28",
+      "bajtow": 404758542,
+      "sha256": "217fd75ea39e779e83e9b1365874e94bb63300132d5b5503e6638dfe1c391fe4",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2020.lexcl.gz"
     },
     {
       "plik": "cbosa-2021.lexcl.gz",
-      "dokumentow": 91813,
+      "dokumentow": 91727,
       "bezTresci": 0,
-      "bajtow": 479392900,
-      "sha256": "f4e10ce7ef270d58624cbc89c572bb887d717e3770b9a993b5fd973632109c69",
+      "bajtow": 479239984,
+      "sha256": "aeec99944821bf1e4fff67266a4b84678b7d7a3e929973f3b35c809907c0a291",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2021.lexcl.gz"
     },
     {
       "plik": "cbosa-2022.lexcl.gz",
-      "dokumentow": 94253,
+      "dokumentow": 94178,
       "bezTresci": 0,
-      "bajtow": 465994820,
-      "sha256": "76588822a9f92ec3b4d0da4d306f1508e6d068c62eb1b5a408620ad591af9d7d",
+      "bajtow": 465852159,
+      "sha256": "a0fd10e45941ae7c9476c5c19299d3eba395c0ba1a9ae73599ce30f197c4ffeb",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2022.lexcl.gz"
     },
     {
       "plik": "cbosa-2023.lexcl.gz",
-      "dokumentow": 95785,
+      "dokumentow": 95777,
       "bezTresci": 0,
-      "bajtow": 468845618,
-      "sha256": "c8de2041b4e90a172d9388b62dd66169f45912f0d889672de36c0f39d6d91da4",
+      "bajtow": 468745318,
+      "sha256": "46823be682aeee4e5531ea3622ee02bf10593ad0ba305304f02bf2f3afd782ae",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2023.lexcl.gz"
     },
     {
       "plik": "cbosa-2024.lexcl.gz",
-      "dokumentow": 94166,
+      "dokumentow": 94077,
       "bezTresci": 0,
-      "bajtow": 460595629,
-      "sha256": "22f4a130bf42b9a32de5fea14b730011d7f12b934604e0464f807d6529c2b073",
+      "bajtow": 460226696,
+      "sha256": "c80720d05f0f3ab6145f8e03f8b115c96b75a175b04dabab98ba782f2b9c2f23",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2024.lexcl.gz"
     },
     {
       "plik": "cbosa-2025.lexcl.gz",
-      "dokumentow": 93649,
+      "dokumentow": 93600,
       "bezTresci": 0,
-      "bajtow": 445624995,
-      "sha256": "60631efa77d9c1b5de64f4cfc53e8c182b5a9685ab4ddb9637cb0a74b833bb35",
+      "bajtow": 445270038,
+      "sha256": "0fbc6738203bd11e81db9412d4d54c37b429d93040770c2c114a000140e69437",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2025.lexcl.gz"
     },
     {
       "plik": "cbosa-2026.lexcl.gz",
-      "dokumentow": 89363,
+      "dokumentow": 88292,
       "bezTresci": 0,
-      "bajtow": 384268992,
-      "sha256": "3932fd0f1355416e41ab8bd065a4edc906cce15397144d6f06fbf43e8640fd17",
+      "bajtow": 376654050,
+      "sha256": "04d5ef2a8d8356b11b9f13d4f93036426bc7cf816d428c4f94ee4aca3a210bd7",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-2026.lexcl.gz"
     },
     {
       "plik": "cbosa-bez-daty.lexcl.gz",
       "dokumentow": 2,
       "bezTresci": 0,
-      "bajtow": 1197,
-      "sha256": "7f1ca4d5a6c4cf42ce2c028e8ba144b644dd92cce7dff94f2b39915fa49fc745",
+      "bajtow": 1196,
+      "sha256": "742fab2ee2750f497947d3feab0b656842eca6d608eeb4b763a85f7f11295af1",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-bez-daty.lexcl.gz"
     },
     {
@@ -397,7 +402,7 @@
       "dokumentow": 0,
       "bezTresci": 0,
       "bajtow": 236,
-      "sha256": "fcb44d630fb85f9afaf121fe97bec522df05e67456039adb761ecc70f85b1d9d",
+      "sha256": "4c9ea0d9ee0c2a818327034620d36e812536c18c5f8fc4d17630758c7068bb24",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-stan.lexcl.gz"
     }
   ]
