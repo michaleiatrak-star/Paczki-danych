@@ -26,7 +26,7 @@ const dist = (name) => import(pathToFileURL(path.join(app, "dist", `${name}.js`)
 const { LocalPdfTextExtractor } = await dist("pdf-text-extractor");
 const { LocalPaddleOcrEngine } = await dist("ocr/paddle-ocr-engine");
 const { LocalPaddleImageOcrEngine } = await dist("ocr/paddle-image-ocr-engine");
-const { pagesWithoutText, rulingDate, docxText } = await dist("case-law-sync");
+const { pagesWithoutText, pageContentText, rulingDate, docxText } = await dist("case-law-sync");
 const { caseLawPackageManifest } = await dist("case-law-db");
 const zus = await dist("case-law-zus");
 const log = (text) => console.log(`${new Date().toISOString().slice(11, 19)} [${source} ${shard}/${shards}] ${text}`);
@@ -38,6 +38,12 @@ const pictures = new LocalPaddleImageOcrEngine({ persistent: true, acceleration 
 
 // Nagłówek biuletynu URE nad obrazem strony: po nim od razu następny nagłówek albo koniec tekstu.
 const bare = (text) => source === "URE" && text.split("BIULETYN BRANŻOWY").slice(1).some((page) => page.replace(/[\s\-_]+/gu, "").length < 70);
+// Zajawka innego orzeczenia zapisana w miejsce treści strony (izba warszawska).
+const teaser = (text) => text.length < 400 && /Czytaj więcej\s*$/iu.test(text);
+// Cała baza, także dokumenty z treścią: strona, która jest skanem w środku zwykłego pliku, nie zostawia śladu w paczce.
+const whole = process.argv.includes("--cala");
+// Serwisy, które w robots.txt nie wpuszczają automatów.
+const CLOSED = /^https?:\/\/(?:www\.)?oirp\.wroclaw\.pl\//iu;
 const doneFile = path.join(folder, "odczytane.txt.gz");
 const done = new Set(fs.existsSync(doneFile) ? gunzipSync(fs.readFileSync(doneFile)).toString("utf8").split("\n") : []);
 const held = new Map();
@@ -47,13 +53,13 @@ for (const file of fs.readdirSync(folder).filter((name) => name.endsWith(".lexcl
     const { card, text, links } = JSON.parse(line);
     // Nowsza część zastępuje wcześniejszą wersję dokumentu.
     if (card.source !== source) continue;
-    if (!text || bare(text)) held.set(card.sourceId, { card, links: links ?? [], had: (text ?? "").length });
+    if (!text || whole || bare(text) || teaser(text)) held.set(card.sourceId, { card, links: links ?? [], had: teaser(text ?? "") ? 0 : (text ?? "").length });
     else held.delete(card.sourceId);
   }
 }
 const inArchive = (card) => /\.rar(?:\/|$)/iu.test(card.url ?? "");
 const shardOf = (value) => createHash("sha256").update(value).digest().readUInt32BE(0) % shards;
-const work = [...held.values()].filter(({ card }) => card.url && !done.has(card.sourceId) && shardOf(inArchive(card) ? card.url : card.sourceId) === shard).slice(0, limit);
+const work = [...held.values()].filter(({ card }) => card.url && !CLOSED.test(card.url) && !done.has(card.sourceId) && shardOf(inArchive(card) ? card.url : card.sourceId) === shard).slice(0, limit);
 log(`do odczytania ${work.length} z ${held.size}`);
 
 const file = path.join(output, `${source.toLowerCase()}-${String(shard).padStart(2, "0")}.lexcl.gz`);
@@ -81,7 +87,7 @@ const squeeze = (text) => text.replace(/[ \t\u00a0]+/gu, " ").replace(/ *\n[ \n]
 let pagesRead = 0;
 let busy = 0;
 /** Treść pliku; null, gdy nie da się jej odczytać. `whole: false`: zabrakło czasu. */
-async function textOf(bytes) {
+async function textOf(bytes, url) {
   const starts = (...codes) => codes.every((code, index) => bytes[index] === code);
   if (starts(0x25, 0x50, 0x44, 0x46)) {
     const found = await pdf.extract(bytes);
@@ -107,12 +113,14 @@ async function textOf(bytes) {
     }
     return { whole: true, text: squeeze(parts.filter(Boolean).join("\n\n")), scans: parts.length - 1 };
   }
-  return { whole: true, text: "", scans: 0 };
+  // Strona w miejscu pliku (kontrola odwiedzającego, przeniesiony plik) nie jest jego treścią.
+  const page = /\.pdf$/iu.test(url) ? "" : new TextDecoder("utf-8").decode(bytes);
+  return { whole: true, text: /<html\b/iu.test(page) && !/_Incapsula_Resource/u.test(page) ? pageContentText(page) : "", scans: 0 };
 }
 
 const counts = { odczytane: 0, puste: 0, "bez pliku": 0, "błędy": 0 };
 async function take({ card, links, had }, bytes) {
-  const result = bytes ? await textOf(bytes) : { whole: true, text: "" };
+  const result = bytes ? await textOf(bytes, card.url) : { whole: true, text: "" };
   if (!result.whole) return false;
   read.push(card.sourceId);
   if (!bytes) counts["bez pliku"] += 1;

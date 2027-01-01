@@ -1,5 +1,6 @@
 // Buduje paczki dużej bazy w częściach po latach: sądy powszechne (SP), sądy administracyjne (CBOSA), EUREKA,
 // orzeczenia KIO, decyzje Prezesa UOKiK i Sąd Najwyższy (publiczny interfejs repozytorium SN).
+// SP: kopia portalu, a po niej nowe i zmienione orzeczenia z urzędowego interfejsu portalu (sp.mjs).
 //   node narzedzia/duze.mjs --app <katalog runtime aplikacji z dist> --zrodlo SP --wyjscie <katalog na części> [--katalog .]
 // SP, EUREKA i KIO: otwarte kopie baz urzędowych, te same, z których korzysta aplikacja. UOKIK: otwarty zbiór
 // decyzji (ponowne wykorzystanie informacji sektora publicznego). CBOSA: plik całej
@@ -96,7 +97,7 @@ const LABELS = {
   KIO: "KIO — orzeczenia Krajowej Izby Odwoławczej", UOKIK: "UOKiK: decyzje Prezesa UOKiK"
 };
 const NEWER = {
-  SP: "Portal po kilkunastu tekstach żąda kodu z obrazka, więc nowszych wyroków automat nie dobiera; uzupełni je paczka wyeksportowana z aplikacji.",
+  SP: "Nowsze orzeczenia dochodzą jako osobne części.",
   EUREKA: "Nowsze interpretacje są w plikach tego katalogu.",
   KIO: "Nowsze orzeczenia są w plikach tego katalogu.",
   UOKIK: "Tekst pochodzi z plików PDF decyzji. Rejestr klauzul niedozwolonych jest w plikach tego katalogu."
@@ -377,7 +378,111 @@ async function fromSn() {
   return true;
 }
 
-const SOURCES = { SN: fromSn, SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
+// Kopia, od której zaczyna się baza sądów powszechnych, pokazuje portal z tego dnia.
+const SP_COPY_DAY = "2025-04-07";
+/** Wykaz dokumentów już wydanych (dokument i jego stan): z pliku wykazu, a za pierwszym razem z samych części. */
+async function published(ids, read) {
+  const held = new Map();
+  const reply = await fetch(`${releases}/${name}/${ids}`);
+  if (reply.ok) {
+    for (const line of gunzipSync(Buffer.from(await reply.arrayBuffer())).toString("utf8").split("\n")) if (line) held.set(line.slice(0, line.indexOf("\t")), line.slice(line.indexOf("\t") + 1));
+    return held;
+  }
+  if (reply.status !== 404) throw new Error(`Wykaz wydanych dokumentów: HTTP ${reply.status}`);
+  for (const part of before.czesci) {
+    // Najpierw cały plik: połączenie przerwane w połowie strumienia urwałoby wykaz.
+    const target = path.join(output, "..", `wydana-${part.plik}`);
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const file = await fetch(part.adres);
+        if (!file.ok) throw new Error(`${part.plik}: HTTP ${file.status}`);
+        await pipeline(Readable.fromWeb(file.body), fs.createWriteStream(target));
+        break;
+      } catch (error) {
+        if (attempt >= 6) throw error;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
+      }
+    }
+    for await (const line of createInterface({ input: fs.createReadStream(target).pipe(createGunzip()), crlfDelay: Infinity })) {
+      const [id, kept] = (line.startsWith('{"card"') && read(line)) || [];
+      // Kopia napisów: wycinek trzymałby w pamięci całą linię z tekstem dokumentu.
+      if (id) held.set(Buffer.from(id).toString(), Buffer.from(kept).toString());
+    }
+    fs.rmSync(target);
+  }
+  if (held.size !== before.dokumentow) throw new Error(`W częściach jest ${held.size} dokumentów z ${before.dokumentow}`);
+  return held;
+}
+const catalogue = (held) => gzipSync([...held].map(([id, kept]) => `${id}\t${kept}`).join("\n"));
+
+/** Sądy powszechne: kopia portalu, a po niej nowe i zmienione orzeczenia z urzędowego interfejsu portalu. */
+async function fromSp() {
+  if (fresh || !before) return fromCopy(copies.COPY_SETS.SP);
+  const { spRulings, spTexts } = await import("./sp.mjs");
+  const ids = `${name}-id.txt.gz`;
+  const held = await published(ids, (line) => {
+    const id = /^\{"card":\{"source":"SP","sourceId":"([^"]+)"/u.exec(line)?.[1];
+    return id && [id, SP_COPY_DAY];
+  });
+  const first = !before.stanDo;
+  through = new Date().toISOString().slice(0, 10);
+  const { hits, announced } = await spRulings(through);
+  const shown = new Set(hits.map((hit) => hit.id));
+  const gone = [...held.keys()].filter((id) => !shown.has(id)).length;
+  const wanted = hits.filter((hit) => !held.has(hit.id) || (hit.updated ?? "") > held.get(hit.id));
+  log(`w wykazie ${hits.length} z ${announced} orzeczeń, wydanych ${held.size}; nowych ${wanted.filter((hit) => !held.has(hit.id)).length}, zmienionych ${wanted.filter((hit) => held.has(hit.id)).length}, wydanych, których portal już nie pokazuje: ${gone}`);
+  if (hits.length < announced * 0.999) throw new Error("Wykaz Portalu Orzeczeń jest niepełny");
+  if (!wanted.length) return false;
+  addition = `przyrost-${stamp.slice(0, 16).replace("T", "-").replace(":", "")}`;
+  const left = new Set();
+  const chosen = wanted.slice(0, limit);
+  await spTexts(chosen, Date.now() + Number(arg("minuty", "280")) * 60_000, put, (hit) => left.add(hit.id), log);
+  const waiting = left.size + wanted.length - chosen.length;
+  if (waiting) log(`do dobrania w następnym przebiegu: ${waiting}`);
+  if (!total) return false;
+  for (const hit of chosen) if (!left.has(hit.id)) held.set(hit.id, hit.updated ?? through);
+  fs.writeFileSync(path.join(output, ids), catalogue(held));
+  extra = [ids];
+  label = "Portal Orzeczeń Sądów Powszechnych";
+  origin = first ? `${before.pochodzenie}; nowsze: urzędowy interfejs Portalu Orzeczeń (apiorzeczenia.wroclaw.sa.gov.pl)` : before.pochodzenie;
+  version = `sp-${through}`;
+  state = JSON.parse(gunzipSync(Buffer.from(await (await fetch(`${releases}/${name}/${name}-stan.lexcl.gz`)).arrayBuffer())).toString("utf8").trim().split("\n").at(-1));
+  note = `Stan: ${through}. Nowe i zmienione orzeczenia dochodzą codziennie jako osobne części; nowsza część zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu.`;
+  if (waiting) note += ` Do dobrania w następnym przebiegu: ${waiting}.`;
+  grown = { dokumentow: held.size, pominiete: waiting };
+  return true;
+}
+
+/** EUREKA: otwarta kopia, a po niej ze źródła interpretacje nowe, o zmienionym stanie i te, których treści kopia nie ma. */
+async function fromEureka() {
+  if (fresh || !before) return fromCopy(copies.COPY_SETS.EUREKA);
+  const { eurekaDocuments, eurekaState } = await import("./eureka.mjs");
+  const sync = await dist("case-law-sync");
+  const plain = (await dist("eli/readers")).plainText;
+  const ids = `${name}-id.txt.gz`;
+  // Dzień wydania, czy jest treść (1 tak, 0 nie, 2 nie ma jej także źródło) i stan interpretacji.
+  const held = await published(ids, (line) => {
+    const { card, text } = JSON.parse(line);
+    return [card.sourceId, `${card.date ?? ""}\t${text ? 1 : 0}\t${eurekaState(card.keywords)}`];
+  });
+  through = new Date().toISOString().slice(0, 10);
+  addition = `przyrost-${stamp.slice(0, 16).replace("T", "-").replace(":", "")}`;
+  const { waiting, added } = await eurekaDocuments({ sync, plain, held, today: through, until: Date.now() + Number(arg("minuty", "280")) * 60_000, limit, store: put, log });
+  if (!total) return false;
+  fs.writeFileSync(path.join(output, ids), catalogue(held));
+  extra = [ids];
+  label = LABELS.EUREKA;
+  origin = before.stanDo ? before.pochodzenie : `${before.pochodzenie}; nowsze i brakujące: eureka.mf.gov.pl`;
+  version = `eureka-${through}`;
+  state = JSON.parse(gunzipSync(Buffer.from(await (await fetch(`${releases}/${name}/${name}-stan.lexcl.gz`)).arrayBuffer())).toString("utf8").trim().split("\n").at(-1));
+  note = `Stan: ${through}. Nowe interpretacje i zmiany ich stanu dochodzą codziennie jako osobne części; nowsza część zastępuje wcześniejsze wersje tych samych dokumentów, więc części wczytuje się w kolejności z wykazu.`;
+  if (waiting) note += ` Do dobrania w następnym przebiegu: ${waiting}.`;
+  log(`zapisane ${total}, w tym nowych ${added}; do dobrania ${waiting}`);
+  grown = { dokumentow: held.size, pominiete: waiting };
+  return true;
+}
+
+const SOURCES = { SN: fromSn, SP: fromSp, EUREKA: fromEureka, CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
 if (!SOURCES[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(SOURCES).join(", ")}`);
 if (!(await SOURCES[source]())) {
   log("bez zmian w źródle");

@@ -17,6 +17,10 @@ on:
       limit:
         description: 'Najwyżej tyle dokumentów na maszynę (do prób; 0: bez ograniczenia)'
         default: '0'
+      cala:
+        description: Także dokumenty, które mają treść (szuka w nich stron będących skanem)
+        type: boolean
+        default: false
       program:
         description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
         default: ''
@@ -90,6 +94,7 @@ jobs:
       CZESC: ${{ matrix.czesc }}
       MINUTY: ${{ inputs.minuty }}
       LIMIT: ${{ inputs.limit }}
+      CALA: ${{ inputs.cala && '--cala' || '' }}
       NODE_OPTIONS: --max-old-space-size=4096
       PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: 'True'
     steps:
@@ -134,7 +139,7 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Odczyt dokumentów
         if: inputs.zrodlo != 'PRAWO'
-        run: node narzedzia/skany.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --zrodlo "$ZRODLO" --czesc "$CZESC" --minuty "$MINUTY" --limit "$LIMIT" --wyjscie "$RUNNER_TEMP/odczyt"
+        run: node narzedzia/skany.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --zrodlo "$ZRODLO" --czesc "$CZESC" --minuty "$MINUTY" --limit "$LIMIT" $CALA --wyjscie "$RUNNER_TEMP/odczyt"
       - name: Odczyt aktów, które ELI ma tylko jako skan
         if: inputs.zrodlo == 'PRAWO'
         run: node narzedzia/skany-aktow.mjs --program "$RUNNER_TEMP/aplikacja" --czesc "$CZESC" --minuty "$MINUTY" --limit "$LIMIT" --wyjscie "$RUNNER_TEMP/odczyt"
