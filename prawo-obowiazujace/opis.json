@@ -1,0 +1,22 @@
+{
+  "zrodlo": "ELI",
+  "nazwa": "Prawo obowiązujące: ustawy, kodeksy i rozporządzenia",
+  "aktow": 5993,
+  "wKatalogu": 5600,
+  "bezTresci": 799,
+  "ostatniaZmiana": {
+    "dodane": [],
+    "zmienione": [],
+    "usuniete": []
+  },
+  "uwaga": "Codziennie dochodzi tylko to, co ELI ogłosiło albo zmieniło od poprzedniego dnia. Z tej kopii powstaje baza w instalatorze; zainstalowana aplikacja raz dziennie sama sprawdza zmiany.",
+  "zaktualizowano": "2027-01-01T20:03:05.842Z",
+  "pliki": [
+    {
+      "plik": "core-law-seed.zip",
+      "bajtow": 114596373,
+      "sha256": "b6558b7b2be166754b60711ca5737e6bb11ba0d9dbeac6151595a8b2e93f4924",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/prawo-obowiazujace/core-law-seed.zip"
+    }
+  ]
+}
