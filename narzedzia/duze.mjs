@@ -1,6 +1,8 @@
-// Buduje paczki dużej bazy w częściach po latach: sądy powszechne (SP), sądy administracyjne (CBOSA), EUREKA.
+// Buduje paczki dużej bazy w częściach po latach: sądy powszechne (SP), sądy administracyjne (CBOSA), EUREKA,
+// orzeczenia KIO i decyzje Prezesa UOKiK.
 //   node narzedzia/duze.mjs --app <katalog runtime aplikacji z dist> --zrodlo SP --wyjscie <katalog na części> [--katalog .]
-// SP i EUREKA: otwarte kopie (CC BY 4.0) baz urzędowych, te same, z których korzysta aplikacja. CBOSA: plik całej
+// SP, EUREKA i KIO: otwarte kopie baz urzędowych, te same, z których korzysta aplikacja. UOKIK: otwarty zbiór
+// decyzji (ponowne wykorzystanie informacji sektora publicznego). CBOSA: plik całej
 // bazy udostępniany przez NSA wraz z późniejszymi przyrostami. Wiersze składa kod aplikacji.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -82,16 +84,95 @@ let version = "";
 let state = null;
 let note = "";
 
+const LABELS = {
+  SP: "Portal Orzeczeń Sądów Powszechnych", EUREKA: "EUREKA: interpretacje i informacje podatkowe",
+  KIO: "KIO — orzeczenia Krajowej Izby Odwoławczej", UOKIK: "UOKiK: decyzje Prezesa UOKiK"
+};
+const NEWER = {
+  SP: "Portal po kilkunastu tekstach żąda kodu z obrazka, więc nowszych wyroków automat nie dobiera; uzupełni je paczka wyeksportowana z aplikacji.",
+  EUREKA: "Nowsze interpretacje są w plikach tego katalogu.",
+  KIO: "Nowsze orzeczenia są w plikach tego katalogu.",
+  UOKIK: "Tekst pochodzi z plików PDF decyzji. Rejestr klauzul niedozwolonych jest w plikach tego katalogu."
+};
+
+/**
+ * Numer z nagłówka decyzji. Pliki PDF rozstrzelają go spacjami albo mają w miejscu myślnika inny znak
+ * („DECYZJA nr D KK - 108 /20 14”, „DECYZJA Nr RKR § 16/2014”, „DNRm1/121/2014”), więc czyta się cały wiersz bez spacji.
+ */
+function decisionNumber(text) {
+  const head = text.slice(0, 4000);
+  const year = "((?:19|20)\\d\\d|\\d\\d)(?!\\d)";
+  const unit = "^#?[^\\p{L}\\d#]*([A-ZŁ]{2,6}?)(?:(?![A-ZŁ])\\p{L})?";
+  for (const match of head.matchAll(/(?:D\s*E\s*C\s*Y\s*Z\s*J\s*[AE](?!\p{L}*\s*:)|Numer decyzji:)([^\n]*)(?:\n([^\n]*))?/giu)) {
+    for (const line of [match[1], match[2] ?? ""]) {
+      const packed = line.replace(/^\s*(?:uzupełniająca|częściowa|zmieniająca)/iu, "").replace(/(^|[^\p{L}])n\s?r\.?(?=[^\p{L}]|\s*\p{Lu})/giu, "$1#").replace(/\s+/gu, "");
+      const read = (pattern) => new RegExp(pattern + year, "u").exec(packed);
+      // „DIH-2 Nr 45/2014”: numer wydziału stoi przed słowem „Nr”.
+      const named = read(`${unit}[^\\p{L}\\d#]*(\\d)#[^\\p{L}\\d]*(\\d{1,4})[/.]`);
+      if (named) return `${named[1]}-${named[2]} Nr ${named[3]}/${named[4]}`;
+      // „DIH-IV/8/2013”.
+      const roman = read("^#?(DIH)[^\\p{L}\\d]*(III|II|IV|VI|V|I)[^\\p{L}\\d]+(\\d{1,4})/");
+      if (roman) return `${roman[1]}-${roman[2]}/${roman[3]}/${roman[4]}`;
+      // „DNR-2/74/2010”, „DIH-3.38.2026”.
+      const three = read(`${unit}[^\\p{L}\\d#]*(\\d)([/.])(\\d{1,4})[/.]`);
+      if (three) return `${three[1]}-${three[2]}${three[3]}${three[4]}${three[3]}${three[5]}`;
+      const two = read(`${unit}#?[^\\p{L}\\d]*(\\d{1,4})/`);
+      if (two) return `${two[1]}-${two[2]}/${two[3]}`;
+      const bare = read("^#?[^\\p{L}\\d]*(\\d{1,4})/");
+      if (bare) return `${bare[1]}/${bare[2]}`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Część plików PDF ma czcionkę, w której odstęp jest zapisany jako litera („Nacpodstawiecart.c41”). Takiego
+ * tekstu nie da się wiernie odtworzyć, a program mógłby go zacytować; decyzję dobierze sama aplikacja ze źródła.
+ */
+const unreadable = (text) => {
+  const sample = text.slice(0, 20_000);
+  return (sample.match(/\s/gu) ?? []).length / sample.length < 0.09 || /(\p{L})\1{9,}/u.test(text);
+};
+
+/** Decyzje Prezesa UOKiK pod identyfikatorami bazy urzędowej, czyli tak, jak zapisuje je aplikacja. */
+const UOKIK_SET = {
+  source: "UOKIK",
+  dataset: "PiotrSty/uokik-decisions-pl",
+  label: "PiotrSty/uokik-decisions-pl (ponowne wykorzystanie informacji sektora publicznego, kopia bazy decyzji UOKiK)",
+  folder: "data/uokik_decisions_pl",
+  columns: ["id", "text", "created"],
+  sidecar: { path: "data/uokik_decisions_pl/uokik_decisions_pl.attribution.jsonl", key: "id" },
+  record(row, mark) {
+    const unid = /^uokik-decision-([0-9A-F]{32})$/iu.exec(String(row.id ?? ""))?.[1]?.toUpperCase();
+    const text = typeof row.text === "string" ? row.text : null;
+    if (!unid || !text || unreadable(text)) return null;
+    const number = decisionNumber(text);
+    const day = row.created instanceof Date ? row.created.toISOString() : String(row.created ?? "");
+    const date = /^\d{4}-\d{2}-\d{2}/u.exec(day)?.[0] ?? null;
+    const about = [row.practice_type, row.region].filter((item) => typeof item === "string" && item.trim() && !item.trim().endsWith(":"));
+    return {
+      card: {
+        source: "UOKIK", sourceId: `DEC:${unid}`, court: "Prezes Urzędu Ochrony Konkurencji i Konsumentów", courtType: "AUTHORITY", division: null,
+        signatures: [number ?? unid], date, kind: "decyzja", judges: [], keywords: about, legalBases: [],
+        summary: `Decyzja Prezesa UOKiK${number ? ` ${number}` : ""}${date ? ` z ${date}` : ""}${about.length ? ` (${about.join(", ")})` : ""}`,
+        url: `https://decyzje.uokik.gov.pl/bp/dec_prez.nsf/1/${unid}?editDocument&act=Decyzja`, modified: null, origin: mark
+      },
+      text
+    };
+  }
+};
+
 async function fromCopy(set) {
   const { revision, files } = await copies.copyFiles(set, fetch);
   version = revision;
-  label = { SP: "Portal Orzeczeń Sądów Powszechnych", EUREKA: "EUREKA: interpretacje i informacje podatkowe" }[source];
-  origin = `https://huggingface.co/datasets/${set.dataset} (CC BY 4.0), ${set.label}`;
+  label = LABELS[source];
+  origin = `https://huggingface.co/datasets/${set.dataset}, ${set.label}`;
   if (before?.wersja === version && limit === Infinity) return false;
   const info = await (await fetch(`https://huggingface.co/api/datasets/${set.dataset}/revision/${revision}`)).json();
   stamp = new Date(info.lastModified).toISOString();
   const open = copies.parquetOpener(set, fetch);
   const mark = `hf:${set.dataset}@${revision.slice(0, 12)}`;
+  const joined = set.sidecar ? await copies.copySidecar(set, revision, fetch) : null;
   const seen = new Set();
   let skipped = 0;
   for (const file of files) {
@@ -108,17 +189,16 @@ async function fromCopy(set) {
         }
       }
       for (const row of slice) {
-        const record = set.record(row, mark);
+        const record = set.record(joined ? { ...row, ...joined.get(String(row[set.sidecar.key] ?? "")) } : row, mark);
         if (!record || seen.has(record.card.sourceId)) { skipped += 1; continue; }
         seen.add(record.card.sourceId);
         await put(record.card, record.text);
       }
     }
   }
-  state = { state: `${source}:COPY`, cursor: { revision, files, file: files.length, row: 0, stored: total, skipped, done: true } };
-  note = source === "SP"
-    ? `Stan kopii: ${stamp.slice(0, 10)}. Portal po kilkunastu tekstach żąda kodu z obrazka, więc nowszych wyroków automat nie dobiera; uzupełni je paczka wyeksportowana z aplikacji.`
-    : `Stan kopii: ${stamp.slice(0, 10)}. Nowsze interpretacje są w plikach tego katalogu.`;
+  // Aplikacja nie zna jeszcze kopii UOKiK, więc jej stan nic by nie znaczył.
+  if (copies.COPY_SETS[source]) state = { state: `${source}:COPY`, cursor: { revision, files, file: files.length, row: 0, stored: total, skipped, done: true } };
+  note = `Stan kopii: ${stamp.slice(0, 10)}. ${NEWER[source]}`;
   return true;
 }
 
@@ -208,7 +288,7 @@ async function fromNsa() {
   return true;
 }
 
-const SOURCES = { SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa };
+const SOURCES = { SP: () => fromCopy(copies.COPY_SETS.SP), EUREKA: () => fromCopy(copies.COPY_SETS.EUREKA), CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
 if (!SOURCES[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(SOURCES).join(", ")}`);
 if (!(await SOURCES[source]())) {
   log("bez zmian w źródle");

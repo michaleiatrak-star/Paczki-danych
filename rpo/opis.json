@@ -1,8 +1,17 @@
 {
   "zrodlo": "RPO",
-  "nazwa": "RPO: wystąpienia generalne Rzecznika Praw Obywatelskich",
-  "dokumentow": 0,
-  "uwaga": "Bez automatycznej aktualizacji: strona wpuszcza tylko przeglądarkę po weryfikacji. Katalog czeka na paczkę wyeksportowaną z aplikacji.",
+  "nazwa": "RPO — wystąpienia generalne Rzecznika Praw Obywatelskich",
+  "dokumentow": 9482,
+  "bezTresci": 0,
+  "uwaga": "Sprawy z bazy wystąpień BIP RPO (wystąpienia generalne, wnioski, kasacje, skargi) odczytane z publicznego archiwum sieci Common Crawl; najnowsze odczyty stron z grudnia 2026 r. Sama strona wpuszcza tylko przeglądarkę po weryfikacji, więc nowsze sprawy dobierze aplikacja.",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T17:09:53.063Z",
   "format": "lex-case-law/1",
-  "pliki": []
+  "pliki": [
+    {
+      "plik": "rpo-01.lexcl.gz",
+      "bajtow": 8612287,
+      "sha256": "ac8cd8b0365527b4ed2751e4a3646f23d27f300e2cedf9d44bac17f409afc092"
+    }
+  ]
 }

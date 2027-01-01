@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       zrodla:
-        description: 'SP, CBOSA, EUREKA po przecinku (puste: wszystkie)'
+        description: 'SP, CBOSA, EUREKA, KIO, UOKIK po przecinku (puste: wszystkie)'
         default: ''
 
 concurrency:
@@ -28,7 +28,7 @@ jobs:
           WYBRANE: ${{ inputs.zrodla }}
         run: |
           node -e '
-            const all = ["SP", "CBOSA", "EUREKA"];
+            const all = ["SP", "CBOSA", "EUREKA", "KIO", "UOKIK"];
             const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
             const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
             if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }

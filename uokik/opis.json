@@ -1,8 +1,17 @@
 {
   "zrodlo": "UOKIK",
-  "nazwa": "UOKiK: rejestr klauzul niedozwolonych i decyzje Prezesa UOKiK",
-  "dokumentow": 0,
-  "uwaga": "Bez automatycznej aktualizacji: serwis nie pozwala automatom na pobieranie (robots.txt). Katalog czeka na paczkę wyeksportowaną z aplikacji.",
+  "nazwa": "UOKiK — rejestr klauzul niedozwolonych i decyzje Prezesa UOKiK",
+  "dokumentow": 7463,
+  "bezTresci": 0,
+  "uwaga": "Rejestr klauzul niedozwolonych: wpisy 1–7786 z pliku rejestru udostępnianego przez UOKiK (kopia publiczna z lutego 2024 r.; w lutym 2026 r. rejestr nadal kończył się na wpisie 7786). Decyzje Prezesa UOKiK są w wydaniu „uokik” (czesci.json).",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T17:11:27.804Z",
   "format": "lex-case-law/1",
-  "pliki": []
+  "pliki": [
+    {
+      "plik": "uokik-01.lexcl.gz",
+      "bajtow": 1475534,
+      "sha256": "5261db50c9be315388aff32112ccf69d9bf91c77643358c178349ca4301419d4"
+    }
+  ]
 }

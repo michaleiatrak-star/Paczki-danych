@@ -207,6 +207,8 @@ const inNew = new Map();
 if (fs.existsSync(path.join(folder, newFile))) await load(database, [newFile], inNew);
 // Paczka wyeksportowana z aplikacji: wczytana tu, a nie skopiowana, więc do repozytorium trafia po wszystkich kontrolach.
 const exported = arg("eksport", "");
+// Skąd pochodzi paczka, gdy nie pobrał jej automat; trafia do opisu w miejsce postępu pobierania.
+const note = arg("uwaga", "");
 if (exported) {
   for await (const line of lines(path.resolve(exported))) {
     if (!line.startsWith('{"card"')) continue;
@@ -284,7 +286,7 @@ if (documents > 0) {
   }
   // Nic nowego i nic do dokończenia: pliki zostają, żeby historia repozytorium nie rosła bez powodu.
   const ageDays = before?.zaktualizowano ? (Date.now() - Date.parse(before.zaktualizowano)) / 86_400_000 : Infinity;
-  if (!fresh && documents === before?.dokumentow && (progress === before.postep || ageDays < 7) && !/w toku|pełne pobieranie|od najnowszych|nie rozpoczęto/u.test(progress)) {
+  if (!fresh && documents === before?.dokumentow && ((note || progress === before.postep) || ageDays < 7) && (note || !/w toku|pełne pobieranie|od najnowszych|nie rozpoczęto/u.test(progress))) {
     log("bez zmian");
     fs.rmSync(work, { recursive: true, force: true });
     process.exit(0);
@@ -325,7 +327,8 @@ if (documents > 0) {
     nazwa: adapter.label,
     dokumentow: documents,
     bezTresci: withoutText,
-    postep: progress,
+    postep: note ? undefined : progress,
+    uwaga: note || undefined,
     ostatniBlad: error,
     zaktualizowano: new Date().toISOString(),
     format: "lex-case-law/1",
