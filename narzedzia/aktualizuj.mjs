@@ -324,6 +324,28 @@ if (documents > 0) {
     fs.copyFileSync(item.temporary, target);
   }
 
+  // Po wczytaniu paczki z zewnątrz (odczytane skany, eksport z aplikacji) starsze części tracą wersje, które ona zastąpiła:
+  // dokument bez treści albo z cudzą treścią nie zostaje w pliku, który ktoś może wczytać osobno.
+  if (exported) {
+    const current = new Map();
+    for (const line of all()) if (line.startsWith('{"card"')) { const item = JSON.parse(line); current.set(key(item), fingerprint(item)); }
+    for (const file of oldParts.filter((part) => !output.some((item) => item.target === part))) {
+      const kept = [];
+      let replaced = 0;
+      for await (const line of lines(path.join(folder, file))) {
+        if (!line.startsWith('{"card"')) { if (line.startsWith('{"library"')) kept.push(line); continue; }
+        const item = JSON.parse(line);
+        if (current.get(key(item)) === fingerprint(item)) kept.push(line);
+        else replaced += 1;
+      }
+      if (!replaced) continue;
+      const [rewritten] = await write(kept, () => file, 0);
+      if (rewritten) fs.copyFileSync(rewritten.temporary, path.join(folder, file));
+      else fs.rmSync(path.join(folder, file));
+      log(`${file}: usuniętych zastąpionych wersji ${replaced}`);
+    }
+  }
+
   // Próba importu: gotowe paczki wczytane do pustej bazy muszą dać tyle samo dokumentów.
   const files = [...parts(), ...(fs.existsSync(path.join(folder, newFile)) ? [newFile] : [])];
   const check = new CaseLawDatabase(path.join(work, "proba"));
