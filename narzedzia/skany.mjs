@@ -26,7 +26,7 @@ const dist = (name) => import(pathToFileURL(path.join(app, "dist", `${name}.js`)
 const { LocalPdfTextExtractor } = await dist("pdf-text-extractor");
 const { LocalPaddleOcrEngine } = await dist("ocr/paddle-ocr-engine");
 const { LocalPaddleImageOcrEngine } = await dist("ocr/paddle-image-ocr-engine");
-const { pagesWithoutText, pageContentText, rulingDate, docxText } = await dist("case-law-sync");
+const { pagesWithoutText, pageContentText, rulingDate, disciplinarySignature, docxText } = await dist("case-law-sync");
 const { caseLawPackageManifest } = await dist("case-law-db");
 const zus = await dist("case-law-zus");
 const log = (text) => console.log(`${new Date().toISOString().slice(11, 19)} [${source} ${shard}/${shards}] ${text}`);
@@ -53,7 +53,7 @@ for (const file of fs.readdirSync(folder).filter((name) => name.endsWith(".lexcl
     const { card, text, links } = JSON.parse(line);
     // Nowsza część zastępuje wcześniejszą wersję dokumentu.
     if (card.source !== source) continue;
-    if (!text || whole || bare(text) || teaser(text)) held.set(card.sourceId, { card, links: links ?? [], had: teaser(text ?? "") ? 0 : (text ?? "").length });
+    if (!text || whole || bare(text) || teaser(text)) held.set(card.sourceId, { card, links: links ?? [], stray: teaser(text ?? ""), had: teaser(text ?? "") ? 0 : (text ?? "").length });
     else held.delete(card.sourceId);
   }
 }
@@ -119,7 +119,7 @@ async function textOf(bytes, url) {
 }
 
 const counts = { odczytane: 0, puste: 0, "bez pliku": 0, "błędy": 0 };
-async function take({ card, links, had }, bytes) {
+async function take({ card, links, had, stray }, bytes) {
   const result = bytes ? await textOf(bytes, card.url) : { whole: true, text: "" };
   if (!result.whole) return false;
   read.push(card.sourceId);
@@ -127,6 +127,9 @@ async function take({ card, links, had }, bytes) {
   else if (result.text.length < 40) counts.puste += 1;
   else if (result.text.length > had) {
     const { id: _id, fetchedAt: _at, textSha256: _sha, ...rest } = card;
+    const head = result.text.slice(0, 2_000);
+    // Z zajawki pochodzą też sygnatura i data: są z innego orzeczenia, więc czyta się je z właściwej treści.
+    if (stray) Object.assign(rest, { signatures: [disciplinarySignature("", head, decodeURIComponent(card.url.replace(/\/+$/u, "").split("/").pop() ?? ""))].filter(Boolean), date: rulingDate(head), kind: /postanowieni/iu.test(head.slice(0, 300)) ? "postanowienie" : "orzeczenie" });
     gzip.write(`${JSON.stringify({ card: { ...rest, date: rest.date ?? rulingDate(result.text.slice(0, 4_000)) }, text: result.text, links })}\n`);
     counts.odczytane += 1;
   }
