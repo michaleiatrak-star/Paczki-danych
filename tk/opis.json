@@ -1,17 +1,27 @@
 {
   "zrodlo": "TK",
   "nazwa": "Trybunał Konstytucyjny (IPO)",
-  "dokumentow": 1,
+  "dokumentow": 14082,
   "bezTresci": 0,
-  "postep": "pobieranie od najnowszych: nr 29493 (zakres 1–29557); pominięto 1 (błąd źródła, ostatnio nr 29494)",
-  "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
-  "zaktualizowano": "2027-01-01T15:48:14.781Z",
+  "postep": "pobrane w całości (2026-12-13); dociąganie nowych od nr 29558; ponowne sprawdzanie nowszych spraw: nr 25697 z 29557",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T20:17:05.432Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "tk-01.lexcl.gz",
+      "bajtow": 47206599,
+      "sha256": "489e3c9d3ac5e162c83159f4a7a654bf53eb2ba7de720be3c4594fb493476bf4"
+    },
+    {
+      "plik": "tk-02.lexcl.gz",
+      "bajtow": 31409798,
+      "sha256": "8471ee5c67bc2a0f9276ea1537c2be7bbe8e7fd55c6f31eb10dc01b075d35d20"
+    },
+    {
       "plik": "tk-nowe.lexcl.gz",
-      "bajtow": 25691,
-      "sha256": "b437bf745dfc312ae818dc9a0bade9f77026c6f2b5a4217c890934907105ea27"
+      "bajtow": 329,
+      "sha256": "91a955509bb79f3ee4b1e896bcff93c4a78b26b4b28dd63c24331eb8b4b7d9c5"
     }
   ]
 }
