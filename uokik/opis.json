@@ -1,0 +1,8 @@
+{
+  "zrodlo": "UOKIK",
+  "nazwa": "UOKiK: rejestr klauzul niedozwolonych i decyzje Prezesa UOKiK",
+  "dokumentow": 0,
+  "uwaga": "Bez automatycznej aktualizacji: serwis nie pozwala automatom na pobieranie (robots.txt). Katalog czeka na paczkę wyeksportowaną z aplikacji.",
+  "format": "lex-case-law/1",
+  "pliki": []
+}

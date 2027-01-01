@@ -1,0 +1,115 @@
+name: Aktualizuj paczki danych
+
+on:
+  schedule:
+    - cron: '23 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      zrodla:
+        description: 'Źródła po przecinku (puste: wszystkie)'
+        default: ''
+      minuty:
+        description: 'Najdłuższy czas pobierania jednego źródła'
+        default: '150'
+
+concurrency:
+  group: aktualizuj-paczki
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      zrodla: ${{ steps.lista.outputs.zrodla }}
+    steps:
+      - id: lista
+        env:
+          WYBRANE: ${{ inputs.zrodla }}
+        run: |
+          # Bez RPO i UOKIK (ochrona przed automatami), NIL (brak pobierania), SP, CBOSA i EUREKA (za duże na repozytorium).
+          node -e '
+            const all = "SN,TK,KIO,UODO,WSD,OSD,URE,SEJM,KNF,UKE,RIO,KRRIT,RF,ZUS,DZU".split(",");
+            const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
+            const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
+            if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `zrodla=${JSON.stringify(list)}\n`);
+          '
+      - name: Kod ostatniego wydania aplikacji
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/michaleiatrak-star/Lex-machina-aplikacja/releases/latest --jq .tag_name)
+          echo "Wydanie $tag"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" https://github.com/michaleiatrak-star/Lex-machina-aplikacja.git aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime
+          git checkout --quiet
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Budowa
+        working-directory: aplikacja/app/lex-runtime
+        run: |
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+          npm prune --omit=dev --no-audit --no-fund
+          mkdir "$RUNNER_TEMP/program"
+          tar -czf "$RUNNER_TEMP/program/runtime.tgz" package.json dist node_modules
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: program
+          path: ${{ runner.temp }}/program/runtime.tgz
+          retention-days: 3
+
+  zrodlo:
+    needs: program
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        zrodlo: ${{ fromJSON(needs.program.outputs.zrodla) }}
+    name: ${{ matrix.zrodlo }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: program
+          path: ${{ runner.temp }}/program
+      - name: Pobranie i próba importu
+        env:
+          ZRODLO: ${{ matrix.zrodlo }}
+          MINUTY: ${{ inputs.minuty || '150' }}
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          mkdir "$RUNNER_TEMP/runtime"
+          tar -xzf "$RUNNER_TEMP/program/runtime.tgz" -C "$RUNNER_TEMP/runtime"
+          node narzedzia/aktualizuj.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --minuty "$MINUTY"
+      - name: Zapis w repozytorium
+        env:
+          ZRODLO: ${{ matrix.zrodlo }}
+        run: |
+          folder=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$folder"
+          if git diff --cached --quiet; then echo 'Bez zmian'; exit 0; fi
+          liczba=$(node -p "require('./$folder/opis.json').dokumentow")
+          git commit --quiet -m "$ZRODLO: $liczba dokumentów"
+          for proba in 1 2 3 4 5 6 7 8; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5 + RANDOM % 10))
+            git pull --quiet --rebase origin main
+          done
+          exit 1
