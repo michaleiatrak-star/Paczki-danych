@@ -1,16 +1,16 @@
 {
   "zrodlo": "CBOSA",
   "nazwa": "Centralna Baza Orzeczeń Sądów Administracyjnych (NSA i WSA)",
-  "dokumentow": 2363394,
+  "dokumentow": 2364866,
   "pochodzenie": "https://baza-orzeczenia.nsa.gov.pl/, pobrano 2027-01-01",
-  "uwaga": "Stan: 2026-12-23. Plik całej bazy i przyrosty NSA; nowszy przyrost dochodzi jako osobna część i zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu. Plik cbosa-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
-  "wersja": "2026-12-23_pełna_baza.tgz:9139929521",
-  "stanDo": "2026-12-23",
+  "uwaga": "Stan: 2026-12-30. Plik całej bazy i przyrosty NSA; nowszy przyrost dochodzi jako osobna część i zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu. Plik cbosa-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "2026-12-30_przyrost.tgz:16504689|2026-12-23_pełna_baza.tgz:9139929521",
+  "stanDo": "2026-12-30",
   "pominiete": 0,
   "pomocnicze": [
     "cbosa-sprawy.sqlite.gz"
   ],
-  "zaktualizowano": "2027-01-01T18:57:45.318Z",
+  "zaktualizowano": "2027-01-01T19:14:42.551Z",
   "format": "lex-case-law/1",
   "czesci": [
     {
@@ -398,11 +398,19 @@
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-bez-daty.lexcl.gz"
     },
     {
+      "plik": "cbosa-przyrost-2026-12-30.lexcl.gz",
+      "dokumentow": 3909,
+      "bezTresci": 0,
+      "bajtow": 16824030,
+      "sha256": "dde5b94788542fb8aaf6e09ac1c165e4a6027ab8d41e072563bf87fa975fad8a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-przyrost-2026-12-30.lexcl.gz"
+    },
+    {
       "plik": "cbosa-stan.lexcl.gz",
       "dokumentow": 0,
       "bezTresci": 0,
       "bajtow": 236,
-      "sha256": "4c9ea0d9ee0c2a818327034620d36e812536c18c5f8fc4d17630758c7068bb24",
+      "sha256": "df1319b0028029bc1b047a0464bd6c5783577f02c99d32c3d51be03e298ee499",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/cbosa/cbosa-stan.lexcl.gz"
     }
   ]
