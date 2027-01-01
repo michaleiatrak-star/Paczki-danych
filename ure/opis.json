@@ -1,0 +1,17 @@
+{
+  "zrodlo": "URE",
+  "nazwa": "URE — decyzje, taryfy i informacje Prezesa URE",
+  "dokumentow": 25,
+  "bezTresci": 0,
+  "postep": "dział 1 z 6 (cieplo), przejrzanych stron 1",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:27:49.765Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "ure-nowe.lexcl.gz",
+      "bajtow": 30283,
+      "sha256": "a823ba1739f7bf0047fb675d8c63a875ec5ff263a4f988de8c23c1caffb49200"
+    }
+  ]
+}
