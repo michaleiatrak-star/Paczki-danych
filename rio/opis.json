@@ -1,17 +1,22 @@
 {
   "zrodlo": "RIO",
   "nazwa": "RIO — uchwały kolegiów, rozstrzygnięcia nadzorcze i stanowiska KR RIO",
-  "dokumentow": 46,
-  "bezTresci": 0,
-  "postep": "część 1 z 11 (rio-warszawa), przejrzanych stron 1",
+  "dokumentow": 3359,
+  "bezTresci": 4,
+  "postep": "część 3 z 11 (rio-bydgoszcz), przejrzanych stron 44",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:27:41.966Z",
+  "zaktualizowano": "2027-01-01T18:05:17.535Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "rio-01.lexcl.gz",
+      "bajtow": 3729694,
+      "sha256": "3cc07926fdbff41f393109ead8a2e24088244cfbcad7aa3a7715c1da6620a15b"
+    },
+    {
       "plik": "rio-nowe.lexcl.gz",
-      "bajtow": 140849,
-      "sha256": "b6956becb13aa629f95ba030e895008bcc997feb9d2e64bf133192d6e93aa2fa"
+      "bajtow": 1764,
+      "sha256": "f3051f88a83d7f34873145b76cb56a27c94c40ae31aaae3ae9c88b6a82716ca7"
     }
   ]
 }
