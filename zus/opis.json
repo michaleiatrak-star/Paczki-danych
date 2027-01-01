@@ -1,0 +1,17 @@
+{
+  "zrodlo": "ZUS",
+  "nazwa": "ZUS — pisemne interpretacje (BIP ZUS)",
+  "dokumentow": 98,
+  "bezTresci": 94,
+  "postep": "pełne pobieranie: archiwa RAR 1, aktualne interpretacje strona 1",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:29:08.218Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "zus-nowe.lexcl.gz",
+      "bajtow": 14031,
+      "sha256": "71a00b49acf6fd3201cea66770be862bb85fc6b583b454f40dbd763c1fb1c2da"
+    }
+  ]
+}
