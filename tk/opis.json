@@ -1,0 +1,17 @@
+{
+  "zrodlo": "TK",
+  "nazwa": "Trybunał Konstytucyjny (IPO)",
+  "dokumentow": 1,
+  "bezTresci": 0,
+  "postep": "pobieranie od najnowszych: nr 29497 (zakres 1–29557)",
+  "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
+  "zaktualizowano": "2027-01-01T15:29:39.959Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "tk-nowe.lexcl.gz",
+      "bajtow": 25642,
+      "sha256": "a109f1ca7ff5b2641f3d8dba3a2c3363be4c3cb022ecda0d7e9052c769cd07ae"
+    }
+  ]
+}
