@@ -1,0 +1,17 @@
+{
+  "zrodlo": "SN",
+  "nazwa": "Sąd Najwyższy (repozytorium orzeczeń SN; zapasowo sn.pl)",
+  "dokumentow": 112,
+  "bezTresci": 0,
+  "postep": "pełne pobieranie: 1995-05-01, strona 1",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:27:48.798Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "sn-nowe.lexcl.gz",
+      "bajtow": 425965,
+      "sha256": "7f9ef9a5d1db9901542db742f00c877dbda50330417255a668ee6f23e91497c2"
+    }
+  ]
+}
