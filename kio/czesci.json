@@ -1,0 +1,196 @@
+{
+  "zrodlo": "KIO",
+  "nazwa": "KIO — orzeczenia Krajowej Izby Odwoławczej",
+  "dokumentow": 33635,
+  "pochodzenie": "https://huggingface.co/datasets/PiotrSty/uzp-orzeczenia-pl, PiotrSty/uzp-orzeczenia-pl (dokumenty urzędowe, kopia wyszukiwarki orzeczeń UZP)",
+  "uwaga": "Stan kopii: 2026-09-23. Nowsze orzeczenia są w plikach tego katalogu. Plik kio-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "ec390423dfbbd734a267ec8ba4e1b4cd78a1940f",
+  "zaktualizowano": "2027-01-01T17:17:27.088Z",
+  "format": "lex-case-law/1",
+  "czesci": [
+    {
+      "plik": "kio-2007.lexcl.gz",
+      "dokumentow": 6,
+      "bezTresci": 0,
+      "bajtow": 26083,
+      "sha256": "9300ec3ea8017e76c8cc8455c74ef64f144d5c40546a32aa70536abf3f68e8ee",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2007.lexcl.gz"
+    },
+    {
+      "plik": "kio-2008.lexcl.gz",
+      "dokumentow": 887,
+      "bezTresci": 0,
+      "bajtow": 5297318,
+      "sha256": "2a41a93ace19c40b482fd9a79df0caa1a884b05ed1d0536139418bc079f8671f",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2008.lexcl.gz"
+    },
+    {
+      "plik": "kio-2009.lexcl.gz",
+      "dokumentow": 281,
+      "bezTresci": 0,
+      "bajtow": 2096567,
+      "sha256": "35d852f371c35552986cf9112ebad920c3a89efe1b3d6b0e598a8f0388abbd1a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2009.lexcl.gz"
+    },
+    {
+      "plik": "kio-2010.lexcl.gz",
+      "dokumentow": 572,
+      "bezTresci": 0,
+      "bajtow": 4774836,
+      "sha256": "291ecdeef81582b68f61379f4fa834467b62247865db6a3f3971549d8c5939a2",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2010.lexcl.gz"
+    },
+    {
+      "plik": "kio-2011.lexcl.gz",
+      "dokumentow": 636,
+      "bezTresci": 0,
+      "bajtow": 6052589,
+      "sha256": "adbe7e4b48e1f3a2b58cccba66c500468da64eac56a73cf9af5a974ce3ee51ab",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2011.lexcl.gz"
+    },
+    {
+      "plik": "kio-2012.lexcl.gz",
+      "dokumentow": 671,
+      "bezTresci": 0,
+      "bajtow": 7710641,
+      "sha256": "cf6128c60cbca3c269b8063a0bdd75cc49783b841ce7cee2d4bc1594167a9679",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2012.lexcl.gz"
+    },
+    {
+      "plik": "kio-2013.lexcl.gz",
+      "dokumentow": 549,
+      "bezTresci": 0,
+      "bajtow": 6827934,
+      "sha256": "2ecb4dda3ff8eeb28d2cd03dc9e2ef58dc463a01298843a6fda3b21aeaac8be2",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2013.lexcl.gz"
+    },
+    {
+      "plik": "kio-2014.lexcl.gz",
+      "dokumentow": 483,
+      "bezTresci": 0,
+      "bajtow": 6100453,
+      "sha256": "30149945e646685b94d736640279323aa146b67d2311be285cec9d46a1c695c7",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2014.lexcl.gz"
+    },
+    {
+      "plik": "kio-2015.lexcl.gz",
+      "dokumentow": 1090,
+      "bezTresci": 0,
+      "bajtow": 15093733,
+      "sha256": "a702eeb409742e0ec4e1cef11f2dfd47b149c7b656d57ed0b421a81e4a155a7a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2015.lexcl.gz"
+    },
+    {
+      "plik": "kio-2016.lexcl.gz",
+      "dokumentow": 888,
+      "bezTresci": 0,
+      "bajtow": 13471511,
+      "sha256": "ebdfd791253145e59e1f357beb8b310440249be9d2e4c79d36df442cd7f7660d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2016.lexcl.gz"
+    },
+    {
+      "plik": "kio-2017.lexcl.gz",
+      "dokumentow": 1173,
+      "bezTresci": 0,
+      "bajtow": 17727930,
+      "sha256": "5f851c9974df5644f811a8b7e5c85f60c1d3292c770016d126f0439ec4843c27",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2017.lexcl.gz"
+    },
+    {
+      "plik": "kio-2018.lexcl.gz",
+      "dokumentow": 877,
+      "bezTresci": 0,
+      "bajtow": 13037579,
+      "sha256": "29b343de2ef046da7cb97fb240b9d07925c0eb50e4476082d0474eac3190e65b",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2018.lexcl.gz"
+    },
+    {
+      "plik": "kio-2019.lexcl.gz",
+      "dokumentow": 1546,
+      "bezTresci": 0,
+      "bajtow": 13814225,
+      "sha256": "da1419d27ebfc1734c0e6fecfaeb9e4c804767e5b05d38bf9cfcdb215e898ac5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2019.lexcl.gz"
+    },
+    {
+      "plik": "kio-2020.lexcl.gz",
+      "dokumentow": 2783,
+      "bezTresci": 0,
+      "bajtow": 23132090,
+      "sha256": "21007755c460f3189ba502d2f68b0dfe7fbde2a10466a0833c6983f5b6551239",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2020.lexcl.gz"
+    },
+    {
+      "plik": "kio-2021.lexcl.gz",
+      "dokumentow": 1601,
+      "bezTresci": 0,
+      "bajtow": 18827737,
+      "sha256": "4035eb988bd58ab18eafd40efec24f49ce03893932feb7be61166d1d9ff373b0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2021.lexcl.gz"
+    },
+    {
+      "plik": "kio-2022.lexcl.gz",
+      "dokumentow": 2798,
+      "bezTresci": 0,
+      "bajtow": 22621958,
+      "sha256": "a9e52b8c5695fb751395f379a94c53f7eaf230d9d23ba7083a0cc9a750e86b9f",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2022.lexcl.gz"
+    },
+    {
+      "plik": "kio-2023.lexcl.gz",
+      "dokumentow": 3465,
+      "bezTresci": 0,
+      "bajtow": 30205655,
+      "sha256": "34f0c4673849ab090b0096ccd6e3316c2223b8d96cd8d1ccbe874c758692c0bb",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2023.lexcl.gz"
+    },
+    {
+      "plik": "kio-2024.lexcl.gz",
+      "dokumentow": 4398,
+      "bezTresci": 0,
+      "bajtow": 34827176,
+      "sha256": "09449e492359c992ef75f4493e622cc3695e3b69cce5eb6568b8c7fb3d2fcaa5",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2024.lexcl.gz"
+    },
+    {
+      "plik": "kio-2025.lexcl.gz",
+      "dokumentow": 5070,
+      "bezTresci": 0,
+      "bajtow": 38184151,
+      "sha256": "e5c6134cb6cbda07e4af5581aa017707787eead24a4d250c64a11585c54e8ddc",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2025.lexcl.gz"
+    },
+    {
+      "plik": "kio-2026.lexcl.gz",
+      "dokumentow": 3835,
+      "bezTresci": 0,
+      "bajtow": 28204489,
+      "sha256": "2ad9c71dc4c5994e4d2cbfb2f5a1e1979f6f1121f14779f5bb1db04480386f6f",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2026.lexcl.gz"
+    },
+    {
+      "plik": "kio-2030.lexcl.gz",
+      "dokumentow": 1,
+      "bezTresci": 0,
+      "bajtow": 17946,
+      "sha256": "f0c4c411bbe55bf210f0c821227e228659796081c5519a32adc6138990c5e593",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-2030.lexcl.gz"
+    },
+    {
+      "plik": "kio-bez-daty.lexcl.gz",
+      "dokumentow": 25,
+      "bezTresci": 0,
+      "bajtow": 493261,
+      "sha256": "1aec4faf40c8172538e362e1e3a742570f0e4a35c122c5697b4ed18fefffad4c",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-bez-daty.lexcl.gz"
+    },
+    {
+      "plik": "kio-stan.lexcl.gz",
+      "dokumentow": 0,
+      "bezTresci": 0,
+      "bajtow": 270,
+      "sha256": "4757352f0f89b864325c56fba6c02f1c7bad51b112eb4a1389d184bb9458e23d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/kio/kio-stan.lexcl.gz"
+    }
+  ]
+}
