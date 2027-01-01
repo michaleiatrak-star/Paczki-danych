@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createInterface } from "node:readline";
+import { jsonLines, packageLine } from "./wiersze.mjs";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -82,7 +82,7 @@ async function put(card, text) {
   if (!body) part.withoutText += 1;
   total += 1;
   if (total % 50_000 === 0) log(`${total} dokumentów`);
-  const line = JSON.stringify({ card: { ...card, id: `${card.source}:${card.sourceId}`, fetchedAt: stamp, textSha256: body ? createHash("sha256").update(body).digest("hex") : null }, text: body, links: [] });
+  const line = packageLine(JSON.stringify({ card: { ...card, id: `${card.source}:${card.sourceId}`, fetchedAt: stamp, textSha256: body ? createHash("sha256").update(body).digest("hex") : null }, text: body, links: [] }));
   if (!part.gzip.write(`${line}\n`)) await new Promise((resolve) => part.gzip.once("drain", resolve));
 }
 
@@ -403,7 +403,7 @@ async function published(ids, read) {
         await new Promise((resolve) => setTimeout(resolve, attempt * 10_000));
       }
     }
-    for await (const line of createInterface({ input: fs.createReadStream(target).pipe(createGunzip()), crlfDelay: Infinity })) {
+    for await (const line of jsonLines(fs.createReadStream(target).pipe(createGunzip()))) {
       const [id, kept] = (line.startsWith('{"card"') && read(line)) || [];
       // Kopia napisów: wycinek trzymałby w pamięci całą linię z tekstem dokumentu.
       if (id) held.set(Buffer.from(id).toString(), Buffer.from(kept).toString());
@@ -502,7 +502,7 @@ const sha = (file) => new Promise((resolve, reject) => {
 const tried = [...parts].sort((a, b) => a.documents - b.documents).find((part) => part.documents >= 100) ?? parts[0];
 const check = new CaseLawDatabase(fs.mkdtempSync(path.join(os.tmpdir(), "proba-")));
 const result = { format: null, imported: 0, skipped: 0, invalid: 0, sources: {} };
-for await (const line of createInterface({ input: fs.createReadStream(path.join(output, tried.file)).pipe(createGunzip()), crlfDelay: Infinity })) check.importLine(line, result);
+for await (const line of jsonLines(fs.createReadStream(path.join(output, tried.file)).pipe(createGunzip()))) check.importLine(line, result);
 check.close?.();
 if (result.invalid || !result.imported || result.imported + result.skipped !== tried.documents) throw new Error(`Próba importu ${tried.file}: ${JSON.stringify(result)}`);
 log(`próba importu ${tried.file}: wczytane ${result.imported}, powtórzone ${result.skipped}`);

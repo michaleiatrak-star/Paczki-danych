@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createInterface } from "node:readline";
+import { jsonLines, packageLine } from "./wiersze.mjs";
 import { pathToFileURL } from "node:url";
 import { createGunzip, createGzip } from "node:zlib";
 import { initials, namesFrom } from "./nazwiska.mjs";
@@ -135,7 +135,7 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), `paczka-${name}-`));
 const log = (text) => console.log(`[${source}] ${text}`);
 
 async function* lines(file) {
-  for await (const line of createInterface({ input: fs.createReadStream(file).pipe(createGunzip()), crlfDelay: Infinity })) if (line.trim()) yield line;
+  for await (const line of jsonLines(fs.createReadStream(file).pipe(createGunzip()))) if (line.trim()) yield line;
 }
 /** Treść dokumentu bez pól, które baza nadaje sama przy wczytaniu. */
 function fingerprint(item) {
@@ -177,7 +177,7 @@ async function write(items, fileName, limit) {
     return entry;
   };
   const put = async (entry, line) => {
-    if (!entry.gzip.write(`${line}\n`)) await new Promise((resolve) => entry.gzip.once("drain", resolve));
+    if (!entry.gzip.write(`${packageLine(line)}\n`)) await new Promise((resolve) => entry.gzip.once("drain", resolve));
   };
   for (const line of items) {
     if (!out || (limit && out.bytes >= limit)) {

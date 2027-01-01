@@ -6,7 +6,7 @@ on:
       zrodlo:
         description: Baza, której dokumenty bez treści mają być odczytane
         type: choice
-        options: [URE, ZUS, UKE, RF, OSD, KNF, KRRIT, PRAWO]
+        options: [URE, ZUS, UKE, RF, OSD, SEJM, RIO, WSD, SN, UODO, TK, KNF, KRRIT, PRAWO]
         default: UKE
       maszyny:
         description: Ile maszyn czyta naraz (1–18)

@@ -11,6 +11,9 @@ on:
       minuty:
         description: 'Najdłuższy czas pobierania jednego źródła'
         default: '150'
+      program:
+        description: 'Wersja aplikacji: znacznik albo gałąź (puste: ostatnie wydanie)'
+        default: ''
 
 concurrency:
   group: aktualizuj-paczki
@@ -41,8 +44,10 @@ jobs:
       - name: Kod ostatniego wydania aplikacji
         env:
           GH_TOKEN: ${{ github.token }}
+          PROGRAM: ${{ inputs.program }}
         run: |
-          tag=$(gh api repos/michaleiatrak-star/Lex-machina-aplikacja/releases/latest --jq .tag_name)
+          tag="$PROGRAM"
+          [ -n "$tag" ] || tag=$(gh api repos/michaleiatrak-star/Lex-machina-aplikacja/releases/latest --jq .tag_name)
           echo "Wydanie $tag"
           git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" https://github.com/michaleiatrak-star/Lex-machina-aplikacja.git aplikacja
           cd aplikacja

@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { createInterface } from "node:readline";
+import { jsonLines, packageLine } from "./wiersze.mjs";
 import { pathToFileURL } from "node:url";
 import { createGunzip, createGzip, gunzipSync } from "node:zlib";
 
@@ -26,7 +26,8 @@ const dist = (name) => import(pathToFileURL(path.join(app, "dist", `${name}.js`)
 const { LocalPdfTextExtractor } = await dist("pdf-text-extractor");
 const { LocalPaddleOcrEngine } = await dist("ocr/paddle-ocr-engine");
 const { LocalPaddleImageOcrEngine } = await dist("ocr/paddle-image-ocr-engine");
-const { pagesWithoutText, pageContentText, rulingDate, disciplinarySignature, docxText } = await dist("case-law-sync");
+const { pagesWithoutText, pageContentText, rulingDate, disciplinarySignature, authoritySignature, docxText } = await dist("case-law-sync");
+const { lettersLost, polishShare } = await dist("case-law-text-repair");
 const { caseLawPackageManifest } = await dist("case-law-db");
 const zus = await dist("case-law-zus");
 const log = (text) => console.log(`${new Date().toISOString().slice(11, 19)} [${source} ${shard}/${shards}] ${text}`);
@@ -41,19 +42,25 @@ const bare = (text) => source === "URE" && text.split("BIULETYN BRANŻOWY").slic
 // Zajawka innego orzeczenia zapisana w miejsce treści strony (izba warszawska).
 const teaser = (text) => text.length < 400 && /Czytaj więcej\s*$/iu.test(text);
 // Cała baza, także dokumenty z treścią: strona, która jest skanem w środku zwykłego pliku, nie zostawia śladu w paczce.
-const whole = process.argv.includes("--cala");
+// Druki sejmowe zawsze: w 19 z 59 sprawdzonych były strony-skany (opinie, załączniki), po których w paczce nie ma śladu.
+const whole = process.argv.includes("--cala") || source === "SEJM";
+// Warstwa tekstowa bez polskich liter („nast puj cym”): treść trzeba przeczytać z obrazu strony.
+const broken = (text) => { for (let at = 0; at < text.length; at += 3_000) if (lettersLost(text.slice(at, at + 3_000))) return true; return false; };
 // Serwisy, które w robots.txt nie wpuszczają automatów.
 const CLOSED = /^https?:\/\/(?:www\.)?oirp\.wroclaw\.pl\//iu;
 const doneFile = path.join(folder, "odczytane.txt.gz");
 const done = new Set(fs.existsSync(doneFile) ? gunzipSync(fs.readFileSync(doneFile)).toString("utf8").split("\n") : []);
 const held = new Map();
 for (const file of fs.readdirSync(folder).filter((name) => name.endsWith(".lexcl.gz")).sort()) {
-  for await (const line of createInterface({ input: fs.createReadStream(path.join(folder, file)).pipe(createGunzip()), crlfDelay: Infinity })) {
+  for await (const line of jsonLines(fs.createReadStream(path.join(folder, file)).pipe(createGunzip()))) {
     if (!line.startsWith('{"card"')) continue;
     const { card, text, links } = JSON.parse(line);
     // Nowsza część zastępuje wcześniejszą wersję dokumentu.
     if (card.source !== source) continue;
-    if (!text || whole || bare(text) || teaser(text)) held.set(card.sourceId, { card, links: links ?? [], stray: teaser(text ?? ""), had: teaser(text ?? "") ? 0 : (text ?? "").length });
+    if (!text || whole || bare(text) || teaser(text) || broken(text)) {
+      if (source === "SEJM" && !card.sourceId.startsWith("druk:")) continue;
+      held.set(card.sourceId, { card, links: links ?? [], stray: teaser(text ?? ""), share: broken(text ?? "") ? polishShare(text) : 1, had: teaser(text ?? "") ? 0 : (text ?? "").length });
+    }
     else held.delete(card.sourceId);
   }
 }
@@ -97,7 +104,11 @@ async function textOf(bytes, url) {
       if (Date.now() > until) return { whole: false };
       const batch = scans.slice(at, at + 8);
       const from = Date.now();
-      for (const result of await ocr.recognizePages(bytes, batch)) pages[result.page - 1] = result.text;
+      for (const result of await ocr.recognizePages(bytes, batch)) {
+        // Strona z własnym tekstem zostaje przy nim, jeśli obraz nie daje więcej polskich liter (tabele, zestawienia).
+        const own = pages[result.page - 1];
+        if (!lettersLost(own) || polishShare(result.text) > polishShare(own)) pages[result.page - 1] = result.text;
+      }
       busy += Date.now() - from;
       pagesRead += batch.length;
     }
@@ -119,18 +130,38 @@ async function textOf(bytes, url) {
 }
 
 const counts = { odczytane: 0, puste: 0, "bez pliku": 0, "błędy": 0 };
-async function take({ card, links, had, stray }, bytes) {
-  const result = bytes ? await textOf(bytes, card.url) : { whole: true, text: "" };
+/** Druk sejmowy: wszystkie jego pliki PDF, a gdy któregoś nie da się odczytać, także Word. */
+async function printOf(bytes, url) {
+  const files = (JSON.parse(new TextDecoder().decode(bytes)).attachments ?? []).map((file) => ({ file, url: `${url}/${encodeURIComponent(file)}` }));
+  const parts = [];
+  let lost = false;
+  for (const { url: address } of files.filter(({ file }) => /\.pdf$/iu.test(file))) {
+    const data = await download(address);
+    const result = data ? await textOf(data, address) : { whole: true, text: "" };
+    if (!result.whole) return result;
+    if (!result.text) lost = true;
+    parts.push(result.text);
+  }
+  if (lost) for (const { url: address } of files.filter(({ file }) => /\.docx$/iu.test(file))) {
+    const data = await download(address);
+    if (data) parts.push((await textOf(data, address)).text);
+  }
+  return { whole: true, text: parts.filter(Boolean).join("\n\n") };
+}
+async function take({ card, links, had, stray, share }, bytes) {
+  const result = bytes && source === "SEJM" ? await printOf(bytes, card.url) : bytes ? await textOf(bytes, card.url) : { whole: true, text: "" };
   if (!result.whole) return false;
   read.push(card.sourceId);
   if (!bytes) counts["bez pliku"] += 1;
   else if (result.text.length < 40) counts.puste += 1;
-  else if (result.text.length > had) {
+  else if (result.text.length > had || (share < 1 && polishShare(result.text) > share && result.text.length > had * 0.8)) {
     const { id: _id, fetchedAt: _at, textSha256: _sha, ...rest } = card;
     const head = result.text.slice(0, 2_000);
     // Z zajawki pochodzą też sygnatura i data: są z innego orzeczenia, więc czyta się je z właściwej treści.
     if (stray) Object.assign(rest, { signatures: [disciplinarySignature("", head, decodeURIComponent(card.url.replace(/\/+$/u, "").split("/").pop() ?? ""))].filter(Boolean), date: rulingDate(head), kind: /postanowieni/iu.test(head.slice(0, 300)) ? "postanowienie" : "orzeczenie" });
-    gzip.write(`${JSON.stringify({ card: { ...rest, date: rest.date ?? rulingDate(result.text.slice(0, 4_000)) }, text: result.text, links })}\n`);
+    // Karta skanu ma w miejscu sygnatury nazwę pliku: numer jest dopiero w odczytanej treści.
+    else if (rest.courtType === "AUTHORITY" && (share < 1 || !had)) rest.signatures = [authoritySignature(head) ?? rest.signatures[0]].filter(Boolean);
+    gzip.write(`${packageLine(JSON.stringify({ card: { ...rest, date: rest.date ?? rulingDate(result.text.slice(0, 4_000)) }, text: result.text, links }))}\n`);
     counts.odczytane += 1;
   }
   return true;
