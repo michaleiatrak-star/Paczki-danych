@@ -1,17 +1,27 @@
 {
   "zrodlo": "KIO",
   "nazwa": "KIO — orzeczenia Krajowej Izby Odwoławczej",
-  "dokumentow": 60,
+  "dokumentow": 4462,
   "bezTresci": 0,
-  "postep": "pełne pobieranie: nr 61 z 37510",
+  "postep": "pełne pobieranie: nr 4512 z 37510",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:27:42.159Z",
+  "zaktualizowano": "2027-01-01T18:06:30.067Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "kio-01.lexcl.gz",
+      "bajtow": 47228439,
+      "sha256": "e5ae01ff13395510befe82e609c6caf374a16df42096f5c805b48b5446027d1a"
+    },
+    {
+      "plik": "kio-02.lexcl.gz",
+      "bajtow": 12307917,
+      "sha256": "4dde16439e88b59ba3ba68688c9ced8f41d3afd62a2c9d92a560ebc4293fe77b"
+    },
+    {
       "plik": "kio-nowe.lexcl.gz",
-      "bajtow": 931937,
-      "sha256": "beac79f4bab13b58c6ce32889a5daec5cf57d0caee780518eeb5e3946d64b73d"
+      "bajtow": 157,
+      "sha256": "965a3c856c6ac2399e5e1cbeaa25acd608d0dd61c745005e348320a7387882e9"
     }
   ]
 }
