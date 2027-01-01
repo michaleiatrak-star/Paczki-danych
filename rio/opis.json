@@ -1,11 +1,11 @@
 {
   "zrodlo": "RIO",
   "nazwa": "RIO — uchwały kolegiów, rozstrzygnięcia nadzorcze i stanowiska KR RIO",
-  "dokumentow": 7273,
-  "bezTresci": 22,
+  "dokumentow": 7430,
+  "bezTresci": 32,
   "postep": "pełny przegląd zakończony 2027-01-01; następny przegląd zacznie się od początku",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T22:52:26.121Z",
+  "zaktualizowano": "2027-01-01T23:16:04.948Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "plik": "rio-nowe.lexcl.gz",
-      "bajtow": 3630,
-      "sha256": "c256e61130f1bac4da0a7eadd78c7ea71dd2c5f63c6a7e6e97069c1bd0817d8f"
+      "bajtow": 223497,
+      "sha256": "6d8f318482d179e91dd6eea10ee210a1e1416aa802527c01117c38acb95cd1fe"
     }
   ]
 }
