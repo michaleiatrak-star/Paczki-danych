@@ -1,17 +1,22 @@
 {
   "zrodlo": "UKE",
   "nazwa": "UKE — decyzje i kary Prezesa UKE",
-  "dokumentow": 49,
-  "bezTresci": 36,
-  "postep": "część 1 z 12 (uke-decyzje-o-bezplatnym-internecie), przejrzanych stron 69",
+  "dokumentow": 759,
+  "bezTresci": 54,
+  "postep": "pełny przegląd zakończony 2027-01-01; następny przegląd zacznie się od początku",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:27:44.184Z",
+  "zaktualizowano": "2027-01-01T15:56:09.615Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
+      "plik": "uke-01.lexcl.gz",
+      "bajtow": 9545746,
+      "sha256": "88a8948d248f687e8547ba07bb11db25823ee5b6c0b1ff86a48c5ec91b58982c"
+    },
+    {
       "plik": "uke-nowe.lexcl.gz",
-      "bajtow": 137634,
-      "sha256": "7a08dd3010874c948fe3a23fb21eb5dc01ac61fdaecd941d5faa7d53addce1ff"
+      "bajtow": 1240,
+      "sha256": "445f89f259e226229cc397ec2cfc3169d9c079a0bc8dea9806f3b8d2c542be9d"
     }
   ]
 }
