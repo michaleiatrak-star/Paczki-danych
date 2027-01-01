@@ -1,0 +1,17 @@
+{
+  "zrodlo": "KIO",
+  "nazwa": "KIO — orzeczenia Krajowej Izby Odwoławczej",
+  "dokumentow": 60,
+  "bezTresci": 0,
+  "postep": "pełne pobieranie: nr 61 z 37510",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:27:42.159Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "kio-nowe.lexcl.gz",
+      "bajtow": 931937,
+      "sha256": "beac79f4bab13b58c6ce32889a5daec5cf57d0caee780518eeb5e3946d64b73d"
+    }
+  ]
+}
