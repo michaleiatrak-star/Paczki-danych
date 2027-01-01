@@ -2,21 +2,21 @@
   "zrodlo": "KNF",
   "nazwa": "KNF — wykazy kar i stanowiska KNF/UKNF",
   "dokumentow": 1988,
-  "bezTresci": 139,
+  "bezTresci": 141,
   "postep": "pełny przegląd zakończony 2027-01-01; następny przegląd zacznie się od początku",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T21:09:53.784Z",
+  "zaktualizowano": "2027-01-01T22:37:53.986Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "knf-01.lexcl.gz",
-      "bajtow": 17005436,
-      "sha256": "d78b8b5fc11fe2f5ae7e4713285398c1b54d865bd805bd733f7203568f99f9a6"
+      "bajtow": 16903179,
+      "sha256": "8073054171f311cc3b0ffe80f2fabab20de53efcabdc2cc108981215eb94b7b4"
     },
     {
       "plik": "knf-nowe.lexcl.gz",
-      "bajtow": 3140,
-      "sha256": "455cea6bba4eee86a2553f95eecf45ca28668a95d2bf8ded76b6ad1fd3eaffe8"
+      "bajtow": 6039,
+      "sha256": "d28425d480f74aa3a6a4545c6fc90e9d62381947ff315a2a8986dc1eaad5761f"
     }
   ]
 }
