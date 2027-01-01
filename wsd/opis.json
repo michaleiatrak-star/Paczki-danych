@@ -3,8 +3,8 @@
   "nazwa": "Wyższy Sąd Dyscyplinarny Adwokatury (WSD) i kasacje SN — wsd.adwokatura.pl",
   "dokumentow": 0,
   "bezTresci": 0,
-  "postep": "pobieranie od najnowszych: nr 1941 (zakres 1–1961)",
-  "ostatniBlad": null,
+  "postep": "nie rozpoczęto",
+  "ostatniBlad": "fetch failed (EHOSTUNREACH) · ",
   "zaktualizowano": null,
   "format": "lex-case-law/1",
   "pliki": []
