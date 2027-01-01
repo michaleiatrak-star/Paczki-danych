@@ -30,9 +30,9 @@ jobs:
         env:
           WYBRANE: ${{ inputs.zrodla }}
         run: |
-          # Bez RPO i UOKIK (ochrona przed automatami), NIL (brak pobierania), SP, CBOSA i EUREKA (za duże na repozytorium).
+          # Bez RPO, UOKIK i NIL: serwisy nie wpuszczają automatów, paczki powstają z eksportu z aplikacji (--eksport). SP, CBOSA i starsze interpretacje EUREKA: duze.yml.
           node -e '
-            const all = "SN,TK,KIO,UODO,WSD,OSD,URE,SEJM,KNF,UKE,RIO,KRRIT,RF,ZUS,DZU".split(",");
+            const all = "SN,TK,KIO,UODO,WSD,OSD,URE,SEJM,KNF,UKE,RIO,KRRIT,RF,ZUS,DZU,EUREKA".split(",");
             const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
             const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
             if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: program
-          path: ${{ runner.temp }}/program/runtime.tgz
+          path: ${{ runner.temp }}/program
           retention-days: 3
 
   zrodlo:

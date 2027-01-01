@@ -1,0 +1,132 @@
+name: Duże bazy w częściach
+
+on:
+  schedule:
+    - cron: '41 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      zrodla:
+        description: 'SP, CBOSA, EUREKA po przecinku (puste: wszystkie)'
+        default: ''
+
+concurrency:
+  group: duze-paczki
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      zrodla: ${{ steps.lista.outputs.zrodla }}
+    steps:
+      - id: lista
+        env:
+          WYBRANE: ${{ inputs.zrodla }}
+        run: |
+          node -e '
+            const all = ["SP", "CBOSA", "EUREKA"];
+            const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
+            const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
+            if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }
+            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `zrodla=${JSON.stringify(list)}\n`);
+          '
+      - name: Kod ostatniego wydania aplikacji
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/michaleiatrak-star/Lex-machina-aplikacja/releases/latest --jq .tag_name)
+          echo "Wydanie $tag"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" https://github.com/michaleiatrak-star/Lex-machina-aplikacja.git aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime
+          git checkout --quiet
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Budowa
+        working-directory: aplikacja/app/lex-runtime
+        run: |
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+          npm prune --omit=dev --no-audit --no-fund
+          mkdir "$RUNNER_TEMP/program"
+          tar -czf "$RUNNER_TEMP/program/runtime.tgz" package.json dist node_modules
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: program
+          path: ${{ runner.temp }}/program
+          retention-days: 3
+
+  baza:
+    needs: program
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        zrodlo: ${{ fromJSON(needs.program.outputs.zrodla) }}
+    name: ${{ matrix.zrodlo }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: program
+          path: ${{ runner.temp }}/program
+      - name: Budowa części i próba importu
+        id: budowa
+        env:
+          ZRODLO: ${{ matrix.zrodlo }}
+          NODE_OPTIONS: --max-old-space-size=10240
+        run: |
+          # Zbędne na tej maszynie narzędzia zajmują miejsce potrzebne na plik bazy i części.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h "$RUNNER_TEMP" | tail -1
+          mkdir "$RUNNER_TEMP/runtime"
+          tar -xzf "$RUNNER_TEMP/program/runtime.tgz" -C "$RUNNER_TEMP/runtime"
+          node narzedzia/duze.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --wyjscie "$RUNNER_TEMP/czesci" --robocze "$RUNNER_TEMP/robocze"
+          rm -rf "$RUNNER_TEMP/robocze"
+      - name: Części do pobrania i wykaz
+        if: steps.budowa.outputs.zmiany == 'tak'
+        env:
+          ZRODLO: ${{ matrix.zrodlo }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nazwa=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          tytul=$(node -p "require('./$nazwa/czesci.json').nazwa")
+          opis=$(node -p "const d=require('./$nazwa/czesci.json'); d.dokumentow+' dokumentów. Pochodzenie: '+d.pochodzenie+'. '+d.uwaga")
+          if gh release view "$nazwa" > /dev/null 2>&1; then
+            gh release edit "$nazwa" --title "$tytul" --notes "$opis"
+          else
+            gh release create "$nazwa" --title "$tytul" --notes "$opis"
+          fi
+          for plik in "$RUNNER_TEMP"/czesci/*.lexcl.gz; do
+            for proba in 1 2 3 4 5; do
+              if gh release upload "$nazwa" "$plik" --clobber; then break; fi
+              if [ "$proba" = 5 ]; then exit 1; fi
+              sleep $((proba * 15))
+            done
+          done
+          # Część, której nowy podział już nie ma, znika z listy plików.
+          gh release view "$nazwa" --json assets --jq '.assets[].name' | while read -r plik; do
+            node -e 'process.exit(require(process.argv[1]).czesci.some((item) => item.plik === process.argv[2]) ? 0 : 1)' "$PWD/$nazwa/czesci.json" "$plik" || gh release delete-asset "$nazwa" "$plik" --yes
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$nazwa"
+          git commit --quiet -m "$ZRODLO: $(node -p "require('./$nazwa/czesci.json').dokumentow") dokumentów w częściach"
+          for proba in 1 2 3 4 5 6 7 8; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5 + RANDOM % 10))
+            git pull --quiet --rebase origin main
+          done
+          exit 1

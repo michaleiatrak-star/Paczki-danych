@@ -1,0 +1,17 @@
+{
+  "zrodlo": "NIL",
+  "nazwa": "NIL — prawomocne orzeczenia sądów lekarskich",
+  "dokumentow": 274,
+  "bezTresci": 241,
+  "postep": "pierwszy przegląd w toku",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T15:33:39.933Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "nil-nowe.lexcl.gz",
+      "bajtow": 342472,
+      "sha256": "4cdce12682dcb9d92cd8df94d043596d2c200cfe9c96cf9e6e2bbf2a07aaa336"
+    }
+  ]
+}

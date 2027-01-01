@@ -1,5 +1,6 @@
 // Aktualizuje jedną bazę: wczytuje jej paczki, pobiera ze źródła to, czego brakuje, i zapisuje paczki z powrotem.
 //   node narzedzia/aktualizuj.mjs --app <katalog runtime aplikacji z dist> --zrodlo KIO --minuty 30 [--katalog .]
+//   node narzedzia/aktualizuj.mjs --app <…> --zrodlo NIL --minuty 0 --eksport <paczka z aplikacji> --imiona <given_names_pesel.tsv>
 // Pobiera i zapisuje kod samej aplikacji (case-law-sync, case-law-db), więc format jest zawsze ten, który przyjmuje
 // import w aplikacji. Źródeł chronionych weryfikacją przed automatami skrypt nie próbuje obchodzić.
 import { createHash } from "node:crypto";
@@ -9,6 +10,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { createGunzip, createGzip } from "node:zlib";
+import { initials, namesFrom } from "./nazwiska.mjs";
 
 const arg = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
@@ -96,6 +98,7 @@ async function politeFetch(input, init) {
 }
 const ADAPTERS = {
   SN: () => sync.withGaps(sync.snAdapter),
+  EUREKA: () => sync.eurekaAdapter,
   TK: () => sync.tkAdapter,
   KIO: () => sync.withGaps(sync.kioAdapter),
   UODO: () => sync.uodoAdapter,
@@ -111,10 +114,13 @@ const ADAPTERS = {
   RF: () => sync.rfAdapter,
   UOKIK: () => sync.uokikAdapter,
   ZUS: () => sync.zusSyncAdapter,
-  DZU: () => sync.withGaps(sync.dzuAdapter)
+  DZU: () => sync.withGaps(sync.dzuAdapter),
+  // Tylko z eksportu z aplikacji: folder NIL nie wpuszcza automatów (robots.txt), a treść czyta OCR aplikacji.
+  NIL: () => sync.nilAdapter
 };
 if (!ADAPTERS[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(ADAPTERS).join(", ")}`);
 const adapter = ADAPTERS[source]();
+const isGivenName = source === "NIL" ? namesFrom(arg("imiona", "")) : null;
 
 const name = source.toLowerCase();
 const folder = path.join(root, name);
@@ -142,7 +148,7 @@ const key = (item) => `${item.card.source}:${item.card.sourceId}`;
 async function load(database, files, held) {
   const result = { format: null, imported: 0, skipped: 0, invalid: 0, sources: {} };
   for (const file of files) {
-    for await (const line of lines(path.join(folder, file))) {
+    for await (const line of lines(path.resolve(folder, file))) {
       if (line.startsWith('{"library"')) continue;
       database.importLine(line, result);
       if (held && line.startsWith('{"card"')) {
@@ -199,6 +205,20 @@ if (fs.existsSync(path.join(folder, newFile))) {
 await load(database, oldParts, inParts);
 const inNew = new Map();
 if (fs.existsSync(path.join(folder, newFile))) await load(database, [newFile], inNew);
+// Paczka wyeksportowana z aplikacji: wczytana tu, a nie skopiowana, więc do repozytorium trafia po wszystkich kontrolach.
+const exported = arg("eksport", "");
+if (exported) {
+  for await (const line of lines(path.resolve(exported))) {
+    if (!line.startsWith('{"card"')) continue;
+    const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
+    if (card.source !== source) continue;
+    // Karta bez treści nie zastępuje treści wczytanej wcześniej.
+    if (!text && database.has(source, card.sourceId)) continue;
+    database.upsert(card, text, links ?? [], fetchedAt);
+  }
+}
+// Starsze interpretacje są w częściach z kopii (narzedzia/duze.mjs, stan z 15.06.2026); tu tylko nowsze, z zapasem.
+if (source === "EUREKA" && !database.state("EUREKA")) database.saveState("EUREKA", { phase: "FULL", day: "2026-05-01", page: 0, since: null });
 const start = database.count(source);
 log(`wczytano ${start} dokumentów; pobieranie najwyżej ${minutes} min`);
 
@@ -218,6 +238,19 @@ while (Date.now() < until) {
   }
   failures = 0;
   if (run.requests < budget && !run.more) break;
+}
+
+if (isGivenName) {
+  let people = 0;
+  for (const line of [...database.exportLines([source], false)]) {
+    if (!line.startsWith('{"card"')) continue;
+    const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
+    const masked = text ? initials(text, isGivenName) : null;
+    if (!masked?.count) continue;
+    people += masked.count;
+    database.upsert(card, masked.text, links ?? [], fetchedAt);
+  }
+  log(`nazwisk zastąpionych inicjałami: ${people}`);
 }
 
 const documents = database.count(source);
