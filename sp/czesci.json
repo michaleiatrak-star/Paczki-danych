@@ -1,0 +1,260 @@
+{
+  "zrodlo": "SP",
+  "nazwa": "Portal Orzeczeń Sądów Powszechnych",
+  "dokumentow": 437450,
+  "pochodzenie": "https://huggingface.co/datasets/JuDDGES/pl-court-raw (CC BY 4.0), JuDDGES/pl-court-raw (CC BY 4.0, kopia Portalu Orzeczeń)",
+  "uwaga": "Stan kopii: 2025-04-07. Portal po kilkunastu tekstach żąda kodu z obrazka, więc nowszych wyroków automat nie dobiera; uzupełni je paczka wyeksportowana z aplikacji. Plik sp-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "b0f2bb881fb649434ac15208bc633786fa342d09",
+  "zaktualizowano": "2027-01-01T16:13:49.152Z",
+  "format": "lex-case-law/1",
+  "czesci": [
+    {
+      "plik": "sp-1994.lexcl.gz",
+      "dokumentow": 1,
+      "bezTresci": 0,
+      "bajtow": 8607,
+      "sha256": "359530b72fcd7734f8da634972c14b052b2051e81b8b7583b2c533d274a4737d",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-1994.lexcl.gz"
+    },
+    {
+      "plik": "sp-1998.lexcl.gz",
+      "dokumentow": 1,
+      "bezTresci": 0,
+      "bajtow": 15052,
+      "sha256": "a0d1dc6ec594e80846d139ea701c15d2fe0598da9c717a25f5db690bc67faede",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-1998.lexcl.gz"
+    },
+    {
+      "plik": "sp-1999.lexcl.gz",
+      "dokumentow": 19,
+      "bezTresci": 0,
+      "bajtow": 42424,
+      "sha256": "53ad78785e823236acbaa3edffc17cefa76e427dc6e06a9e958185134d0bfde3",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-1999.lexcl.gz"
+    },
+    {
+      "plik": "sp-2000.lexcl.gz",
+      "dokumentow": 15,
+      "bezTresci": 0,
+      "bajtow": 28249,
+      "sha256": "f8a25febe0fdca1d2466948e79518b0fc777a12bb4068c4491304e523a71dcc8",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2000.lexcl.gz"
+    },
+    {
+      "plik": "sp-2001.lexcl.gz",
+      "dokumentow": 14,
+      "bezTresci": 0,
+      "bajtow": 33737,
+      "sha256": "02d7425612e99f9352affea3d250d6f2cf64393ba65e7661852d9d5bed965699",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2001.lexcl.gz"
+    },
+    {
+      "plik": "sp-2002.lexcl.gz",
+      "dokumentow": 22,
+      "bezTresci": 0,
+      "bajtow": 67105,
+      "sha256": "0f40470ddbc51d1a034d3de6c2f9abfa41f8054ddec7600c271e5abe5501230a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2002.lexcl.gz"
+    },
+    {
+      "plik": "sp-2003.lexcl.gz",
+      "dokumentow": 26,
+      "bezTresci": 0,
+      "bajtow": 76535,
+      "sha256": "5c0faeb4983f45474e145095b4e50b2fbfd14a4a7e63bf74299ff7a38cff8bcd",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2003.lexcl.gz"
+    },
+    {
+      "plik": "sp-2004.lexcl.gz",
+      "dokumentow": 42,
+      "bezTresci": 0,
+      "bajtow": 162937,
+      "sha256": "e0cab4847d7ec093f8d0e1c5d0a7917a68b1141785857ef46f8c7cc54d4700ee",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2004.lexcl.gz"
+    },
+    {
+      "plik": "sp-2005.lexcl.gz",
+      "dokumentow": 49,
+      "bezTresci": 0,
+      "bajtow": 348217,
+      "sha256": "3eef87cd64929059781a8d3d41654df50f0a3b385243ecb9de38c99191ae7e07",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2005.lexcl.gz"
+    },
+    {
+      "plik": "sp-2006.lexcl.gz",
+      "dokumentow": 51,
+      "bezTresci": 0,
+      "bajtow": 262043,
+      "sha256": "961defac5ecdfa1af17ad1910278b46b31a88f63e33f3d5c19b19218747703db",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2006.lexcl.gz"
+    },
+    {
+      "plik": "sp-2007.lexcl.gz",
+      "dokumentow": 69,
+      "bezTresci": 0,
+      "bajtow": 443884,
+      "sha256": "42af4fe0b96f664b2317a844fc886f721bcef9c698ba455a07b2e3324498582c",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2007.lexcl.gz"
+    },
+    {
+      "plik": "sp-2008.lexcl.gz",
+      "dokumentow": 79,
+      "bezTresci": 0,
+      "bajtow": 632800,
+      "sha256": "f714f833fa7c9cd33af8b55ed544fdc56cefbac58dec1c35c68a4138075e9a92",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2008.lexcl.gz"
+    },
+    {
+      "plik": "sp-2009.lexcl.gz",
+      "dokumentow": 178,
+      "bezTresci": 0,
+      "bajtow": 859124,
+      "sha256": "718831f0259174bb76d6a61de3dff1ae552f4e45e95a40b1519197da6a59cb37",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2009.lexcl.gz"
+    },
+    {
+      "plik": "sp-2010.lexcl.gz",
+      "dokumentow": 425,
+      "bezTresci": 0,
+      "bajtow": 2103111,
+      "sha256": "9917721e8d4d2e42edb9d489144ba466f96835ce5327c14d36d3cbf77ea2d218",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2010.lexcl.gz"
+    },
+    {
+      "plik": "sp-2011.lexcl.gz",
+      "dokumentow": 836,
+      "bezTresci": 0,
+      "bajtow": 4953152,
+      "sha256": "c96cbab27487dbcb04a45dc6695ec37e9525039681779491a2de5a5a3ab9b17a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2011.lexcl.gz"
+    },
+    {
+      "plik": "sp-2012.lexcl.gz",
+      "dokumentow": 9047,
+      "bezTresci": 0,
+      "bajtow": 59155840,
+      "sha256": "5e49f2cc651bee12e146aad9f8dfc526a51f745f43a8527dc534898abf4e5086",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2012.lexcl.gz"
+    },
+    {
+      "plik": "sp-2013.lexcl.gz",
+      "dokumentow": 38461,
+      "bezTresci": 0,
+      "bajtow": 239744738,
+      "sha256": "4bc4a681585656b69e6d08287d4e10bdd4ed064bee3ffcb019aa463ad7ec0ff8",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2013.lexcl.gz"
+    },
+    {
+      "plik": "sp-2014.lexcl.gz",
+      "dokumentow": 49038,
+      "bezTresci": 0,
+      "bajtow": 304333365,
+      "sha256": "056c4be95bb38230c07c21f1ad1a75b5b9ab94a7432ef34f26d7f04d21597c85",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2014.lexcl.gz"
+    },
+    {
+      "plik": "sp-2015.lexcl.gz",
+      "dokumentow": 50002,
+      "bezTresci": 0,
+      "bajtow": 330511249,
+      "sha256": "01f1dcc0ab21a26201a6e3d631fec96fc6854fd26c1cfc7307cea68f0009f54a",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2015.lexcl.gz"
+    },
+    {
+      "plik": "sp-2016.lexcl.gz",
+      "dokumentow": 58202,
+      "bezTresci": 0,
+      "bajtow": 387025175,
+      "sha256": "6acf9a4a84fa4aa3f601f41eebe9bfaf2871aba48f70366af0b33bd051854207",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2016.lexcl.gz"
+    },
+    {
+      "plik": "sp-2017.lexcl.gz",
+      "dokumentow": 51475,
+      "bezTresci": 0,
+      "bajtow": 355569476,
+      "sha256": "f10ddb71afe21097f8d5009ee3359b553420bfea037434ba120d6e5b2224fa46",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2017.lexcl.gz"
+    },
+    {
+      "plik": "sp-2018.lexcl.gz",
+      "dokumentow": 43939,
+      "bezTresci": 0,
+      "bajtow": 310192301,
+      "sha256": "1d4aacac8f9b934576b0ee183a515113ad81634e80b2e1336ee27bd99b920c2c",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2018.lexcl.gz"
+    },
+    {
+      "plik": "sp-2019.lexcl.gz",
+      "dokumentow": 32638,
+      "bezTresci": 1,
+      "bajtow": 226423555,
+      "sha256": "f871dbfb90167be611c6eee06581d2c08a9542c434f79e11110a60df93544242",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2019.lexcl.gz"
+    },
+    {
+      "plik": "sp-2020.lexcl.gz",
+      "dokumentow": 23363,
+      "bezTresci": 0,
+      "bajtow": 168936424,
+      "sha256": "6dd040d371b1a54f23a522eb7d89cd93531e8e234d4414c86b1080b2a1430889",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2020.lexcl.gz"
+    },
+    {
+      "plik": "sp-2021.lexcl.gz",
+      "dokumentow": 24595,
+      "bezTresci": 0,
+      "bajtow": 193842810,
+      "sha256": "e83e55297ecf4c1ee7fb598fd93d77797710c74823b043903b0f5dabbcddc94e",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2021.lexcl.gz"
+    },
+    {
+      "plik": "sp-2022.lexcl.gz",
+      "dokumentow": 23445,
+      "bezTresci": 0,
+      "bajtow": 219174944,
+      "sha256": "ac67d6c5f8fe9ee9ae648afa593810efd229a7b18f798ed0559046405e8faa01",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2022.lexcl.gz"
+    },
+    {
+      "plik": "sp-2023.lexcl.gz",
+      "dokumentow": 18628,
+      "bezTresci": 0,
+      "bajtow": 173560001,
+      "sha256": "3e1c7a039e527334c0af23ac0fb3e8204240caa3d7cf560893a6ca50b29a7d4b",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2023.lexcl.gz"
+    },
+    {
+      "plik": "sp-2024.lexcl.gz",
+      "dokumentow": 12395,
+      "bezTresci": 0,
+      "bajtow": 108203838,
+      "sha256": "1484d32e0364e1063090087cac40d931a291f616ac28d48fb7bd11d8af268682",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2024.lexcl.gz"
+    },
+    {
+      "plik": "sp-2025.lexcl.gz",
+      "dokumentow": 394,
+      "bezTresci": 0,
+      "bajtow": 3346552,
+      "sha256": "6c1db522731bc92513cb62609e294cddac135f60210311b52ad8fd00e65db787",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-2025.lexcl.gz"
+    },
+    {
+      "plik": "sp-bez-daty.lexcl.gz",
+      "dokumentow": 1,
+      "bezTresci": 0,
+      "bajtow": 13544,
+      "sha256": "37d5532c60ac84b2bb945997618f98220a179d652eb42526b199dc6d6cf3ced0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-bez-daty.lexcl.gz"
+    },
+    {
+      "plik": "sp-stan.lexcl.gz",
+      "dokumentow": 0,
+      "bezTresci": 0,
+      "bajtow": 264,
+      "sha256": "e620ad08415d79c0c26b51742be9eac08f598ce4ed8a8628d8413bea2522531e",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-stan.lexcl.gz"
+    }
+  ]
+}
