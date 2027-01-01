@@ -230,12 +230,14 @@ if (source === "EUREKA" && !database.state("EUREKA")) database.saveState("EUREKA
 const start = database.count(source);
 log(`wczytano ${start} dokumentów; pobieranie najwyżej ${minutes} min`);
 
+// URE po ok. 300 zapytaniach co sekundę odpowiada 429, a potem przestaje przyjmować połączenia (2027-01-01).
+const gap = { URE: 4_000 }[source] ?? 1_000;
 const until = Date.now() + minutes * 60_000;
 let error = null;
 let failures = 0;
 while (Date.now() < until) {
-  const budget = Math.max(1, Math.min(300, Math.floor((until - Date.now()) / 1_000)));
-  const run = await sync.runAdapter(adapter, database, politeFetch, budget, 1_000, undefined, null, async () => "", 120_000, false, () => Date.now() >= until);
+  const budget = Math.max(1, Math.min(300, Math.floor((until - Date.now()) / gap)));
+  const run = await sync.runAdapter(adapter, database, politeFetch, budget, gap, undefined, null, async () => "", 120_000, false, () => Date.now() >= until);
   error = run.error ?? run.waiting ?? null;
   log(`zapytań ${run.requests}, nowych lub zmienionych ${run.stored}, razem ${database.count(source)}${error ? `; ${error}` : ""}`);
   if (run.waiting || /ROBOTS/u.test(run.error ?? "")) break;
@@ -243,7 +245,7 @@ while (Date.now() < until) {
     // Serwis, z którym nie ma połączenia, wraca w następnym przebiegu; pojedyncze zawieszenia nie kończą pobierania.
     if (run.stored) failures = 0;
     if (++failures >= (/fetch failed/u.test(run.error) ? 4 : 15)) break;
-    await new Promise((resolve) => setTimeout(resolve, Math.min(30_000 * failures, Math.max(0, until - Date.now()))));
+    await new Promise((resolve) => setTimeout(resolve, Math.min((/HTTP_429|CONNECT_TIMEOUT/u.test(run.error) ? 300_000 : 30_000) * failures, Math.max(0, until - Date.now()))));
     continue;
   }
   failures = 0;
@@ -253,12 +255,6 @@ while (Date.now() < until) {
 if (isGivenName) {
   let people = 0;
   for (const line of [...database.exportLines([source], false)]) {
-    // Postęp z aplikacji zastępuje nasz: eksport przychodzi dla bazy, której automat nie dokończył.
-    if (line.startsWith('{"state"')) {
-      const { state, cursor } = JSON.parse(line);
-      if (String(state).split(":")[0] === source) database.saveState(state, cursor);
-      continue;
-    }
     if (!line.startsWith('{"card"')) continue;
     const { card: { id: _id, fetchedAt, textSha256: _sha, ...card }, text, links } = JSON.parse(line);
     const masked = text ? initials(text, isGivenName) : null;
