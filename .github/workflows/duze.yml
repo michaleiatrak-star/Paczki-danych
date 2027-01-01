@@ -5,9 +5,12 @@ on:
     - cron: '41 2 * * 0'
   workflow_dispatch:
     inputs:
-      zrodla:
-        description: 'SP, CBOSA, EUREKA, KIO, UOKIK po przecinku (puste: wszystkie)'
-        default: ''
+      zrodlo:
+        description: Baza do zbudowania
+        # Lista wyboru: GitHub odrzuca nieznaną nazwę od razu, zanim powstanie przebieg.
+        type: choice
+        options: [wszystkie, SP, CBOSA, EUREKA, KIO, UOKIK]
+        default: wszystkie
 
 concurrency:
   group: duze-paczki
@@ -25,15 +28,10 @@ jobs:
     steps:
       - id: lista
         env:
-          WYBRANE: ${{ inputs.zrodla }}
+          WYBRANE: ${{ inputs.zrodlo || 'wszystkie' }}
         run: |
-          node -e '
-            const all = ["SP", "CBOSA", "EUREKA", "KIO", "UOKIK"];
-            const asked = (process.env.WYBRANE || "").toUpperCase().split(",").map((item) => item.trim()).filter(Boolean);
-            const list = asked.length ? all.filter((item) => asked.includes(item)) : all;
-            if (!list.length) { console.error("Nieznane źródło"); process.exit(1); }
-            require("fs").appendFileSync(process.env.GITHUB_OUTPUT, `zrodla=${JSON.stringify(list)}\n`);
-          '
+          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK"]'; else lista="[\"$WYBRANE\"]"; fi
+          echo "zrodla=$lista" >> "$GITHUB_OUTPUT"
       - name: Kod ostatniego wydania aplikacji
         env:
           GH_TOKEN: ${{ github.token }}
