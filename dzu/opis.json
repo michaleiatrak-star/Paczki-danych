@@ -3,8 +3,8 @@
   "nazwa": "Dzienniki urzędowe województw — prawo miejscowe i rozstrzygnięcia nadzorcze",
   "dokumentow": 0,
   "bezTresci": 0,
-  "postep": "pełne pobieranie: rok 2027, kujawsko-pomorskie, pozycja 0; do ponowienia 2 (dziennik bez odpowiedzi)",
-  "ostatniBlad": null,
+  "postep": "pełne pobieranie: rok 2027, lubelskie, pozycja 0; do ponowienia 3 (dziennik bez odpowiedzi); kontrola braków 2027-01-01: w źródle 0, uzupełniono 0",
+  "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
   "zaktualizowano": null,
   "format": "lex-case-law/1",
   "pliki": []
