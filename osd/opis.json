@@ -2,21 +2,26 @@
   "zrodlo": "OSD",
   "nazwa": "Sądy dyscyplinarne izb adwokackich i izb radców prawnych (I instancja)",
   "dokumentow": 3396,
-  "bezTresci": 49,
+  "bezTresci": 9,
   "postep": "pełny przegląd izb zakończony 2027-01-01; izba 3 z 10 (Okręgowy Sąd Dyscyplinarny OIRP w Szczecinie)",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T21:08:44.814Z",
+  "zaktualizowano": "2027-01-01T23:36:45.925Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "osd-01.lexcl.gz",
-      "bajtow": 7022075,
-      "sha256": "423f93a8134eb29b54b4e7971d803fc9d374a9c27fa635b37e1daa14211f9c45"
+      "bajtow": 7003317,
+      "sha256": "6c32b3ee8bd75935660fe53b7b58eda5c321dfd1345fe8742a4a2822d4b35c18"
+    },
+    {
+      "plik": "osd-02.lexcl.gz",
+      "bajtow": 2633113,
+      "sha256": "3b21c99566097fa5bfd9ec732f919b73fbbad96191c15a644357082cca688c5a"
     },
     {
       "plik": "osd-nowe.lexcl.gz",
       "bajtow": 7306,
-      "sha256": "6bbe76636643aa2a7b86f1d682149ea8c4202d4a3bf62b87b8ce84278d2d2333"
+      "sha256": "6e2a0fc4b0b7d274b4b1b396e1b00d3318619c1da91a87cbc258ec262a3c0ca9"
     }
   ]
 }
