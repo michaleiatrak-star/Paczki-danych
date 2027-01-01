@@ -1,17 +1,17 @@
 {
   "zrodlo": "ZUS",
   "nazwa": "ZUS — pisemne interpretacje (BIP ZUS)",
-  "dokumentow": 98,
-  "bezTresci": 94,
-  "postep": "pełne pobieranie: archiwa RAR 1, aktualne interpretacje strona 1",
+  "dokumentow": 2754,
+  "bezTresci": 2743,
+  "postep": "pełne pobieranie: archiwa RAR 4, aktualne interpretacje strona 27; archiwum „Podstawa wymiaru” niepełne (serwer ZUS zerwał połączenie po 125 MB), do ponowienia",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:29:08.218Z",
+  "zaktualizowano": "2027-01-01T18:05:13.989Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "zus-nowe.lexcl.gz",
-      "bajtow": 14031,
-      "sha256": "71a00b49acf6fd3201cea66770be862bb85fc6b583b454f40dbd763c1fb1c2da"
+      "bajtow": 228316,
+      "sha256": "76610fb478edd934b96aa32fe279088408845ac85e14b2bf78e34581b19f19fd"
     }
   ]
 }
