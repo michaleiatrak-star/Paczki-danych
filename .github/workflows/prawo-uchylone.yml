@@ -1,0 +1,79 @@
+name: Prawo uchylone i dawne teksty jednolite
+
+on:
+  schedule:
+    - cron: '41 2 * * 6'
+  workflow_dispatch:
+    inputs:
+      minuty:
+        description: 'Najdłuższy czas czytania z ELI'
+        default: '240'
+
+concurrency:
+  group: prawo-uchylone
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  baza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PROGRAM: michaleiatrak-star/Lex-machina-aplikacja
+      PLIK: law-history.sqlite.gz
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Kod ostatniego wydania aplikacji
+        run: |
+          tag=$(gh api "repos/$PROGRAM/releases/latest" --jq .tag_name)
+          echo "Wydanie $tag"
+          cd "$RUNNER_TEMP"
+          git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
+          cd aplikacja
+          git sparse-checkout set --cone app/lex-runtime
+          git checkout --quiet
+          cd app/lex-runtime
+          npm ci --no-audit --no-fund
+          rm -rf dist
+          npx tsc -p tsconfig.build.json
+      - name: Dotychczasowa baza
+        run: |
+          mkdir -p "$RUNNER_TEMP/baza"
+          # Własne wydanie; za pierwszym razem plik dołączony dawniej do wydania aplikacji.
+          for adres in "https://github.com/$GITHUB_REPOSITORY/releases/download/prawo-uchylone/$PLIK" "https://github.com/$PROGRAM/releases/download/v0.2.139/$PLIK"; do
+            if curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/baza/$PLIK" "$adres" && gzip -t "$RUNNER_TEMP/baza/$PLIK"; then echo "Podstawa: $adres"; exit 0; fi
+            rm -f "$RUNNER_TEMP/baza/$PLIK"
+          done
+          # Gdy wydanie istnieje, a jego pliku nie udało się pobrać, budowa od zera zastąpiłaby pełną bazę uboższą.
+          if gh release view prawo-uchylone > /dev/null 2>&1; then echo "::error::Nie pobrano dotychczasowej bazy"; exit 1; fi
+      - name: Odczyt z ELI
+        run: |
+          node "$RUNNER_TEMP/aplikacja/app/lex-runtime/dist/law-history-build.js" "$RUNNER_TEMP/baza" --max-minutes ${{ inputs.minuty || '240' }} --lanes 4
+          node narzedzia/prawo-uchylone.mjs --app "$RUNNER_TEMP/aplikacja/app/lex-runtime" --baza "$RUNNER_TEMP/baza"
+      - name: Publikacja
+        run: |
+          opis=$(node -p "const d=require('./prawo-uchylone/opis.json'); d.nazwa+': '+d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
+          if ! gh release view prawo-uchylone > /dev/null 2>&1; then gh release create prawo-uchylone --title "Prawo uchylone i dawne teksty jednolite" --notes "$opis"; fi
+          for proba in 1 2 3 4 5; do
+            if gh release upload prawo-uchylone "$RUNNER_TEMP/baza/$PLIK" --clobber; then break; fi
+            if [ "$proba" = 5 ]; then exit 1; fi
+            sleep $((proba * 15))
+          done
+          gh release edit prawo-uchylone --notes "$opis"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- prawo-uchylone
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "Prawo uchylone: $(node -p "const d=require('./prawo-uchylone/opis.json'); d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń'")"
+          for proba in 1 2 3 4 5 6 7 8; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5))
+            git pull --quiet --rebase origin main
+          done
+          exit 1
