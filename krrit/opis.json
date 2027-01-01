@@ -1,11 +1,17 @@
 {
   "zrodlo": "KRRIT",
   "nazwa": "KRRiT — decyzje Przewodniczącego (kary) i stanowiska",
-  "dokumentow": 0,
-  "bezTresci": 0,
-  "postep": "część 1 z 1 (krrit)",
-  "ostatniBlad": "fetch failed (ETIMEDOUT) · ",
-  "zaktualizowano": null,
+  "dokumentow": 207,
+  "bezTresci": 53,
+  "postep": "pełny przegląd zakończony 2027-01-01; następny przegląd zacznie się od początku",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-01T21:10:10.759Z",
   "format": "lex-case-law/1",
-  "pliki": []
+  "pliki": [
+    {
+      "plik": "krrit-nowe.lexcl.gz",
+      "bajtow": 397101,
+      "sha256": "2064610d1c088643a44491c22fb34b6f5fa679cd74dfdc5c2e85597b107cf086"
+    }
+  ]
 }
