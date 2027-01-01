@@ -12,6 +12,9 @@ on:
       program:
         description: 'Wersja kodu aplikacji (gałąź albo wydanie; puste: ostatnie wydanie)'
         default: ''
+      zmiany_od:
+        description: 'Zmiany z ELI od tego dnia (RRRR-MM-DD; puste: od ostatniego odczytu)'
+        default: ''
 
 concurrency:
   group: prawo-uchylone
@@ -62,13 +65,21 @@ jobs:
         id: odczyt
         env:
           MINUTY: ${{ inputs.minuty || '240' }}
+          ZMIANY_OD: ${{ inputs.zmiany_od }}
         run: |
           set -o pipefail
           kod="$RUNNER_TEMP/aplikacja/app/lex-runtime/dist"
-          if ! grep -q changesAt "$kod/law-history.js"; then
-            # Wydanie sprzed codziennych zmian czyta wykaz aktów raz w tygodniu: bez daty ostatniego odczytu zrobi to dzisiaj.
+          # Wydanie sprzed codziennych zmian czyta wykaz aktów raz w tygodniu: bez daty ostatniego odczytu zrobi to dzisiaj.
+          if [ -n "$ZMIANY_OD" ] || ! grep -q changesAt "$kod/law-history.js"; then
             gunzip -c "$RUNNER_TEMP/baza/$PLIK" > "$RUNNER_TEMP/baza/law-history.sqlite"
-            node -e 'const { DatabaseSync } = require("node:sqlite"); const db = new DatabaseSync(process.argv[1]); db.exec("DELETE FROM meta WHERE key = \u0027listedAt\u0027"); db.close();' "$RUNNER_TEMP/baza/law-history.sqlite"
+            node - "$RUNNER_TEMP/baza/law-history.sqlite" <<'KONIEC'
+          const { DatabaseSync } = require("node:sqlite");
+          const db = new DatabaseSync(process.argv[2]);
+          const from = process.env.ZMIANY_OD;
+          db.exec("DELETE FROM meta WHERE key IN ('listedAt', 'changesAt')");
+          if (from) db.prepare("INSERT INTO meta (key, value) VALUES ('listedAt', ?)").run(new Date(from).toISOString());
+          db.close();
+          KONIEC
           fi
           node "$kod/law-history-build.js" "$RUNNER_TEMP/baza" --max-minutes "$MINUTY" --lanes 4 | tee "$RUNNER_TEMP/odczyt.txt"
           if grep -qE 'LAW_HISTORY_UNCHANGED|"read":\{"read":0,"failed":0\}' "$RUNNER_TEMP/odczyt.txt"; then
