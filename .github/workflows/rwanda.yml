@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
+      NODE_OPTIONS: --max-old-space-size=4096
+      PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK: 'True'
       PROGRAM: michaleiatrak-star/Lex-machina-aplikacja
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -44,12 +46,43 @@ jobs:
           cd "$RUNNER_TEMP"
           git clone --quiet --depth 1 --filter=blob:none --no-checkout --branch "$tag" "https://github.com/$PROGRAM.git" aplikacja
           cd aplikacja
-          git sparse-checkout set --cone app/lex-runtime
+          git sparse-checkout set --cone app/lex-runtime app/ocr app/installer core-law-ocr
           git checkout --quiet
           cd app/lex-runtime
           npm ci --no-audit --no-fund
           rm -rf dist
           npx tsc -p tsconfig.build.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Silnik OCR aplikacji i jego modele
+        # Ustawy i orzeczenia, które portal ma tylko jako skan, czyta ten sam silnik co w aplikacji.
+        run: |
+          kod="$RUNNER_TEMP/aplikacja"
+          for proba in 1 2 3 4; do
+            pip install --quiet paddleocr==3.8.0 paddlepaddle==3.2.2 PyMuPDF==1.28.2 numpy==2.3.5 Pillow==12.3.0 morfeusz2==1.99.15 openvino==2026.5.1 && break
+            sleep $((proba * 20))
+          done
+          for proba in 1 2 3 4; do
+            python "$kod/app/installer/convert-ocr-onnx.py" --download "$RUNNER_TEMP/paddle" > /dev/null 2>&1 && break
+            sleep $((proba * 20))
+          done
+          mkdir "$RUNNER_TEMP/onnx"
+          grep -oE 'filename: "[^"]+\.onnx", bytes: [0-9]+, sha256: "[0-9a-f]{64}"' "$kod/app/lex-runtime/src/ocr/ocr-acceleration.ts" 2>/dev/null > modele.txt || grep -oE 'filename: "[^"]+\.onnx", bytes: [0-9]+, sha256: "[0-9a-f]{64}"' "$kod/app/lex-runtime/dist/ocr/ocr-acceleration.js" > modele.txt
+          while read -r wiersz; do
+            plik=$(echo "$wiersz" | sed -E 's/filename: "([^"]+)".*/\1/')
+            suma=$(echo "$wiersz" | sed -E 's/.*sha256: "([0-9a-f]+)"/\1/')
+            curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/onnx/$plik" "https://github.com/$PROGRAM/releases/download/ocr-onnx-v1/$plik"
+            echo "$suma  $RUNNER_TEMP/onnx/$plik" | sha256sum -c -
+          done < modele.txt
+          ov=$(python -c "import openvino, os; print(os.path.dirname(os.path.dirname(openvino.__file__)))")
+          {
+            echo "LEX_OCR_PYTHON=$(which python)"
+            echo "LEX_OCR_WORKER=$kod/app/ocr/paddle_worker.py"
+            echo "LEX_PADDLE_MODEL_DIR=$RUNNER_TEMP/paddle/official_models"
+            echo "LEX_OCR_ONNX_DIR=$RUNNER_TEMP/onnx"
+            echo "LEX_OCR_OV_DIR=$ov"
+          } >> "$GITHUB_ENV"
       - name: Wykaz i teksty
         id: baza
         env:

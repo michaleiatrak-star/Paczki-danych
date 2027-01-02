@@ -1,0 +1,58 @@
+name: Sejm I–V kadencji
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sejm-dawne
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  paczka:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Korpus i części
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          cz="$RUNNER_TEMP/czesci"
+          k=0
+          for lata in 1991-1993 1993-1997 1997-2001 2001-2005 2005-2007; do
+            k=$((k + 1))
+            curl -fsSL --retry 6 --retry-all-errors --retry-delay 30 -C - -o "$RUNNER_TEMP/k.zip" "https://kdp.ipipan.waw.pl/static/ppcdump-tei/$lata-tei.zip"
+            python3 narzedzia/sejm-dawne.py --kadencja "$k" --zip "$RUNNER_TEMP/k.zip" --wyjscie "$cz"
+            rm "$RUNNER_TEMP/k.zip"
+          done
+          python3 narzedzia/sejm-dawne.py --opis "$cz"
+          rm "$cz"/k?.json
+          ls -la "$cz"
+      - name: Wydanie
+        run: |
+          tytul='Sejm I–V kadencji: stenogramy i interpelacje'
+          opis=$(node -p "const d=require('./polska/sejm/czesci.json'); d.dokumentow+' dokumentów. Pochodzenie: '+d.pochodzenie+'. '+d.uwaga")
+          if gh release view sejm > /dev/null 2>&1; then gh release edit sejm --title "$tytul" --notes "$opis"; else gh release create sejm --title "$tytul" --notes "$opis"; fi
+          for plik in "$RUNNER_TEMP"/czesci/*.gz; do
+            for proba in 1 2 3 4 5; do
+              if gh release upload sejm "$plik" --clobber; then break; fi
+              if [ "$proba" = 5 ]; then exit 1; fi
+              sleep $((proba * 15))
+            done
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- polska/sejm/czesci.json
+          git commit --quiet -m "Sejm I–V kadencji: $(node -p "require('./polska/sejm/czesci.json').dokumentow") stenogramów i interpelacji"
+          for proba in 1 2 3 4 5 6; do
+            if git push --quiet origin HEAD:main; then exit 0; fi
+            sleep $((proba * 5))
+            git pull --quiet --rebase origin main
+          done
+          exit 1

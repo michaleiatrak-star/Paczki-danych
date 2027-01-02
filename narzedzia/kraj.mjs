@@ -14,7 +14,13 @@ const arg = (name, fallback) => {
 };
 const load = (file) => import(pathToFileURL(path.join(path.resolve(arg("app", "")), "dist", file)).href);
 const { CASE_LAW_PACKAGE_FORMAT, caseLawPackageManifest } = await load("case-law-db.js");
-const { nationalLawStore, closeNationalLaw } = await load("national-rag/index.js");
+const { nationalLawStore, closeNationalLaw, setNationalOcr } = await load("national-rag/index.js");
+// Skany czyta silnik OCR aplikacji, gdy jest na tej maszynie.
+if (process.env.LEX_OCR_PYTHON && setNationalOcr) {
+  const { LocalPaddleOcrEngine } = await load("ocr/paddle-ocr-engine.js");
+  const acceleration = () => (process.env.LEX_OCR_ONNX_DIR ? { env: { LEX_OCR_ACCEL: "openvino", LEX_OCR_ONNX_DIR: process.env.LEX_OCR_ONNX_DIR, LEX_OCR_OV_DIR: process.env.LEX_OCR_OV_DIR }, maxWorkers: 1 } : null);
+  setNationalOcr(new LocalPaddleOcrEngine({ persistent: true, workers: 1, acceleration }));
+}
 const country = arg("kraj", "RW");
 process.env.LEX_NATIONAL_LAW_DIR = path.resolve(arg("robocze", ""));
 const law = nationalLawStore(country);
@@ -67,6 +73,31 @@ while (Date.now() < end) {
 }
 law.stop();
 await new Promise((resolve) => setTimeout(resolve, 2_000));
+
+// Skany: najpierw akty i wytyczne, na końcu wielotomowe orzeczenia. Pliku raz czytanego bez skutku nie czytamy codziennie.
+const triedPath = path.join(root, "odczytane-skany.txt");
+const tried = new Set(fs.existsSync(triedPath) ? fs.readFileSync(triedPath, "utf8").split("\n").filter(Boolean) : []);
+const triedBefore = tried.size;
+if (law.ocr) {
+  const scans = law.all("SELECT doc.id, doc.ref, doc.file, doc.section FROM doc JOIN body ON body.doc=doc.id WHERE body.status='SCAN' ORDER BY CASE doc.section WHEN 'act' THEN 0 WHEN 'guidance' THEN 1 WHEN 'repealed' THEN 2 ELSE 3 END, doc.date DESC")
+    .filter(({ ref, file }) => !tried.has(`${ref} ${file}`));
+  say(`skany do odczytania: ${scans.length}`);
+  let read = 0;
+  for (const { id, ref, file } of scans) {
+    if (Date.now() > end) break;
+    const from = Date.now();
+    const result = await Promise.race([
+      law.ensureText(id, true).then(() => "gotowe", (error) => error.message),
+      new Promise((resolve) => setTimeout(resolve, end + 10 * 60_000 - Date.now(), "czas"))
+    ]);
+    if (result === "czas") { say(`${ref}: nie zmieścił się w czasie przebiegu`); break; }
+    const full = law.one("SELECT status FROM body WHERE doc=?", id)?.status === "TEXT";
+    if (full) read += 1;
+    if (result === "gotowe") tried.add(`${ref} ${file}`);
+    say(`${ref}: ${full ? "odczytany" : result === "gotowe" ? "bez tekstu" : result} (${Math.round((Date.now() - from) / 1000)} s)`);
+  }
+  say(`odczytane skany: ${read}`);
+}
 const now = law.status();
 say(`koniec odczytu: ${JSON.stringify(now)}`);
 
@@ -123,6 +154,10 @@ for (const part of published.parts) {
     zaktualizowano: new Date().toISOString(), format: CASE_LAW_PACKAGE_FORMAT, pliki: listed
   }, null, 2)}\n`);
   say(`${part.folder}: ${lines.size} dokumentów, z treścią ${withText}, plików ${files.size}`);
+}
+if (tried.size > triedBefore) {
+  fs.writeFileSync(triedPath, `${[...tried].sort().join("\n")}\n`);
+  changed = true;
 }
 closeNationalLaw();
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `zmiany=${changed ? "tak" : "nie"}\npelna=${now.done >= now.listed ? "tak" : "nie"}\n`);
