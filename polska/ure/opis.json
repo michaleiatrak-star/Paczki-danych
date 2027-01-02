@@ -1,11 +1,11 @@
 {
   "zrodlo": "URE",
   "nazwa": "URE — decyzje, taryfy i informacje Prezesa URE",
-  "dokumentow": 10266,
+  "dokumentow": 10852,
   "bezTresci": 194,
-  "postep": "dział 5 z 6 (paliwa-gazowe), przejrzanych stron 5",
-  "ostatniBlad": null,
-  "zaktualizowano": "2027-01-02T06:47:07.300Z",
+  "postep": "dział 5 z 6 (paliwa-gazowe), przejrzanych stron 11",
+  "ostatniBlad": "fetch failed (UND_ERR_CONNECT_TIMEOUT) · ",
+  "zaktualizowano": "2027-01-02T09:37:49.630Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "plik": "ure-nowe.lexcl.gz",
-      "bajtow": 6190,
-      "sha256": "b70f5c0b386fbe3a800c8a675d7de14b33c0e4ce81d9e6e415aeb74daa9059c4"
+      "bajtow": 598687,
+      "sha256": "03e135cc8d5aae5f037cc82776f16d115fa3f5055c382ff7d068d0b90c80845d"
     }
   ]
 }
