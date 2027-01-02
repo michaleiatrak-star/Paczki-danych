@@ -5,7 +5,7 @@
   "bezTresci": 0,
   "postep": "pełne pobieranie: 6. kadencja, druki, pozycja 858; pominięto 21 (błąd źródła, ostatnio nr druk:6/527); kontrola braków przerwana (HTTP_502 https://api.sejm.gov.pl/sejm/term10/prints), uzupełniono 932, niezapisane 2 (puste w źródle, błąd pobrania albo to samo orzeczenie z innego źródła)",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-02T10:35:59.719Z",
+  "zaktualizowano": "2027-01-02T18:12:29.573Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "plik": "sejm-nowe.lexcl.gz",
-      "bajtow": 321649,
-      "sha256": "8db3060c3aae60b78c263660fa8649c89e0b4ebd3b1dc1fddf12855c61c219f2"
+      "bajtow": 321651,
+      "sha256": "174e54dde80f570074c761ca039f29079c5bf730ac8abfa8205f4cba755734ae"
     }
   ]
 }
