@@ -56,19 +56,25 @@ export async function eurekaDocuments({ sync, plain, held, today, until, limit, 
   const start = addDays(today, -BACK);
   const found = new Map();
   let announced = 0;
-  for (let from = start; from <= today; from = addDays(from, SPAN)) {
-    for (;;) {
+  const missed = new Set();
+  let silent = null;
+  // Od najnowszych. Gdy serwis milczy dłużej, niż przebieg może czekać, zostaje to, co już przyszło, a resztę
+  // wykazu dobiera następny przebieg: jedno zerwane połączenie nie przekreśla całej pracy.
+  const recent = [];
+  for (let from = start; from <= today; from = addDays(from, SPAN)) recent.push(from);
+  for (const from of recent.reverse()) {
+    while (!silent) {
       try { announced += await period(from, [addDays(from, SPAN - 1), today].sort()[0], found); break; } catch (error) {
-        if (Date.now() + SILENT_MS > until) throw error;
+        if (Date.now() + SILENT_MS > until) { silent = error.message; break; }
         log(`serwis nie oddaje wykazu od ${from} (${error.message}); ponowna próba za ${SILENT_MS / 60_000} minut`);
         await wait(SILENT_MS);
       }
     }
+    if (silent) { console.log(`::warning::EUREKA nie odpowiada (${silent}); wykaz do ${addDays(from, SPAN - 1)} dobierze następny przebieg`); break; }
   }
   if (found.size < announced * 0.999) throw new Error(`Wykaz EUREKA jest niepełny: ${found.size} z ${announced}`);
   // Serwis zrywa czasem połączenia na kilkanaście minut: dzień, którego wykaz nie przyszedł, czeka na następny przebieg.
-  const missed = new Set();
-  let refused = 0;
+  let refused = silent ? 2 : 0;
   // Dni z dokumentami bez treści idą okresami: jedno pytanie zamiast osobnego o każdy dzień.
   const spans = [];
   for (const day of [...days].filter((item) => item < start).sort()) {
