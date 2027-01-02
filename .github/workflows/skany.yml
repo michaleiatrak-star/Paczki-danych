@@ -86,7 +86,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 18
+      max-parallel: 5
       matrix:
         czesc: ${{ fromJSON(needs.program.outputs.czesci) }}
     env:
