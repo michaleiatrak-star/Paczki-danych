@@ -1,11 +1,16 @@
 {
   "zrodlo": "SP",
   "nazwa": "Portal Orzeczeń Sądów Powszechnych",
-  "dokumentow": 437450,
-  "pochodzenie": "https://huggingface.co/datasets/JuDDGES/pl-court-raw (CC BY 4.0), JuDDGES/pl-court-raw (CC BY 4.0, kopia Portalu Orzeczeń)",
-  "uwaga": "Stan kopii: 2025-04-07. Portal po kilkunastu tekstach żąda kodu z obrazka, więc nowszych wyroków automat nie dobiera; uzupełni je paczka wyeksportowana z aplikacji. Plik sp-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
-  "wersja": "b0f2bb881fb649434ac15208bc633786fa342d09",
-  "zaktualizowano": "2027-01-01T16:13:49.152Z",
+  "dokumentow": 468638,
+  "pochodzenie": "https://huggingface.co/datasets/JuDDGES/pl-court-raw (CC BY 4.0), JuDDGES/pl-court-raw (CC BY 4.0, kopia Portalu Orzeczeń); nowsze: urzędowy interfejs Portalu Orzeczeń (apiorzeczenia.wroclaw.sa.gov.pl)",
+  "uwaga": "Stan: 2027-01-02. Nowe i zmienione orzeczenia dochodzą codziennie jako osobne części; nowsza część zastępuje wcześniejsze wersje tych samych orzeczeń, więc części wczytuje się w kolejności z wykazu. Do dobrania w następnym przebiegu: 32700. Plik sp-stan.lexcl.gz wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.",
+  "wersja": "sp-2027-01-02",
+  "stanDo": "2027-01-02",
+  "pominiete": 32700,
+  "pomocnicze": [
+    "sp-id.txt.gz"
+  ],
+  "zaktualizowano": "2027-01-02T13:13:37.121Z",
   "format": "lex-case-law/1",
   "czesci": [
     {
@@ -249,11 +254,19 @@
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-bez-daty.lexcl.gz"
     },
     {
+      "plik": "sp-przyrost-2027-01-02-0809.lexcl.gz",
+      "dokumentow": 31426,
+      "bezTresci": 0,
+      "bajtow": 268684527,
+      "sha256": "d4a481761372fe663870b5170ee66df4937268b8f5201863db11f2a0b058f2aa",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-przyrost-2027-01-02-0809.lexcl.gz"
+    },
+    {
       "plik": "sp-stan.lexcl.gz",
       "dokumentow": 0,
       "bezTresci": 0,
       "bajtow": 264,
-      "sha256": "e620ad08415d79c0c26b51742be9eac08f598ce4ed8a8628d8413bea2522531e",
+      "sha256": "0386ae62288547d45c5d1aed2c71e7ef8d06e37af6a6ee2cea752b23827cb368",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sp/sp-stan.lexcl.gz"
     }
   ]
