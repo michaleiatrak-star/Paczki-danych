@@ -1,0 +1,16 @@
+{
+  "zrodlo": "RW-WYTYCZNE",
+  "nazwa": "Rwanda — interpretacje podatkowe, taryfa i prawo celne",
+  "portal": "amategeko.gov.rw",
+  "dokumentow": 186,
+  "bezTresci": 39,
+  "zaktualizowano": "2027-01-02T04:41:22.984Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "wytyczne-01.lexcl.gz",
+      "bajtow": 3077372,
+      "sha256": "d4295b5971b32a597619cbb477cc77e5a3c769c60848245f8ee857d2e7d63bd4"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "zrodlo": "RW-ORZECZENIA",
+  "nazwa": "Rwanda — orzeczenia i zbiory orzeczeń",
+  "portal": "amategeko.gov.rw",
+  "dokumentow": 1643,
+  "bezTresci": 28,
+  "zaktualizowano": "2027-01-02T04:41:32.355Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "orzeczenia-01.lexcl.gz",
+      "bajtow": 26258026,
+      "sha256": "0c5978cd4adda954c6c87bb0943db7102312f8329c922b7afcec85dbd762c7a3"
+    }
+  ]
+}

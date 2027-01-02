@@ -1,0 +1,16 @@
+{
+  "zrodlo": "RW-UCHYLONE",
+  "nazwa": "Rwanda — akty uchylone",
+  "portal": "amategeko.gov.rw",
+  "dokumentow": 723,
+  "bezTresci": 164,
+  "zaktualizowano": "2027-01-02T04:41:36.891Z",
+  "format": "lex-case-law/1",
+  "pliki": [
+    {
+      "plik": "uchylone-01.lexcl.gz",
+      "bajtow": 13330173,
+      "sha256": "c8940fd2e9bd291af4d4d875c13d756059e96c2798705655a31347bb854ac469"
+    }
+  ]
+}
