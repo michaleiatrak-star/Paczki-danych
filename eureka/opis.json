@@ -1,22 +1,22 @@
 {
   "zrodlo": "EUREKA",
   "nazwa": "EUREKA — interpretacje i informacje podatkowe",
-  "dokumentow": 367,
+  "dokumentow": 994,
   "bezTresci": 0,
-  "postep": "pełne pobieranie: 2026-05-01, strona 3",
+  "postep": "pełne pobieranie: 2026-05-01, strona 9",
   "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
-  "zaktualizowano": "2027-01-01T15:56:36.489Z",
+  "zaktualizowano": "2027-01-02T06:28:07.609Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "eureka-01.lexcl.gz",
-      "bajtow": 3202983,
-      "sha256": "b947be7c728e243c90a7849d5b561ad63dffd1ace27110be3d87da6acc9717ea"
+      "bajtow": 9332302,
+      "sha256": "fc98d28096385e7d9cc181e746da53c81b37d39d16a9c489dec9763ef69ca737"
     },
     {
       "plik": "eureka-nowe.lexcl.gz",
-      "bajtow": 197,
-      "sha256": "d077d22a6361ad9287ecdca4ae319e84252914ea5f5fd1702b6f095515b87b50"
+      "bajtow": 198,
+      "sha256": "1de8fccbd8c109b01af7a5ac040ff1d2a8216f37f718a9ae5367db839afe6524"
     }
   ]
 }
