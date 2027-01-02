@@ -109,14 +109,6 @@ jobs:
           tar -xzf "$RUNNER_TEMP/program/runtime.tgz" -C "$RUNNER_TEMP/runtime"
           node narzedzia/duze.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --wyjscie "$RUNNER_TEMP/czesci" --robocze "$RUNNER_TEMP/robocze" --do "$DO_DNIA" $OD_NOWA
           rm -rf "$RUNNER_TEMP/robocze"
-      - name: Odczytane dokumenty po nieudanym przebiegu
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: odczytane-${{ matrix.zrodlo }}
-          path: ${{ runner.temp }}/czesci
-          if-no-files-found: ignore
-          retention-days: 3
       - name: Części do pobrania i wykaz
         if: steps.budowa.outputs.zmiany == 'tak'
         env:
@@ -124,6 +116,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           nazwa=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          # Przebieg na starszym wykazie (ponowiony, równoległy) skasowałby części wydane w międzyczasie: 2.01.2027
+          # zniknęło tak 31 426 orzeczeń SP. Dlatego najpierw porównanie z main, a części są kasowane dopiero po zapisie wykazu.
+          git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
+          if ! git diff --quiet HEAD origin/main -- "polska/$nazwa/czesci.json"; then
+            echo "::error::Wykaz bazy $ZRODLO zmienił się w trakcie przebiegu; wydanie zostaje bez zmian. Uruchom zadanie od nowa."
+            exit 1
+          fi
           tytul=$(node -p "require('./polska/$nazwa/czesci.json').nazwa")
           opis=$(node -p "const d=require('./polska/$nazwa/czesci.json'); d.dokumentow+' dokumentów. Pochodzenie: '+d.pochodzenie+'. '+d.uwaga")
           if gh release view "$nazwa" > /dev/null 2>&1; then
@@ -138,17 +137,26 @@ jobs:
               sleep $((proba * 15))
             done
           done
-          # Część, której nowy podział już nie ma, znika z listy plików.
-          gh release view "$nazwa" --json assets --jq '.assets[].name' | while read -r plik; do
-            node -e 'const d=require(process.argv[1]); process.exit(d.czesci.some((item) => item.plik === process.argv[2]) || (d.pomocnicze ?? []).includes(process.argv[2]) ? 0 : 1)' "$PWD/polska/$nazwa/czesci.json" "$plik" || gh release delete-asset "$nazwa" "$plik" --yes
-          done
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "polska/$nazwa"
           git commit --quiet -m "$ZRODLO: $(node -p "require('./polska/$nazwa/czesci.json').dokumentow") dokumentów w częściach"
+          zapisane=nie
           for proba in 1 2 3 4 5 6 7 8; do
-            if git push --quiet origin HEAD:main; then exit 0; fi
+            if git push --quiet origin HEAD:main; then zapisane=tak; break; fi
             sleep $((proba * 5 + RANDOM % 10))
             git pull --quiet --rebase origin main
           done
-          exit 1
+          if [ "$zapisane" = nie ]; then exit 1; fi
+          # Część, której nowy podział już nie ma, znika z listy plików.
+          gh release view "$nazwa" --json assets --jq '.assets[].name' | while read -r plik; do
+            node -e 'const d=require(process.argv[1]); process.exit(d.czesci.some((item) => item.plik === process.argv[2]) || (d.pomocnicze ?? []).includes(process.argv[2]) ? 0 : 1)' "$PWD/polska/$nazwa/czesci.json" "$plik" || gh release delete-asset "$nazwa" "$plik" --yes
+          done
+      - name: Odczytane dokumenty po nieudanym przebiegu
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: odczytane-${{ matrix.zrodlo }}
+          path: ${{ runner.temp }}/czesci
+          if-no-files-found: ignore
+          retention-days: 3

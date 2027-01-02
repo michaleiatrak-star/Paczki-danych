@@ -383,12 +383,16 @@ const SP_COPY_DAY = "2025-04-07";
 /** Wykaz dokumentów już wydanych (dokument i jego stan): z pliku wykazu, a za pierwszym razem z samych części. */
 async function published(ids, read) {
   const held = new Map();
-  const reply = await fetch(`${releases}/${name}/${ids}`);
-  if (reply.ok) {
-    for (const line of gunzipSync(Buffer.from(await reply.arrayBuffer())).toString("utf8").split("\n")) if (line) held.set(line.slice(0, line.indexOf("\t")), line.slice(line.indexOf("\t") + 1));
+  const reply = before.pomocnicze?.includes(ids) ? await fetch(`${releases}/${name}/${ids}`) : { ok: false, status: 404 };
+  const bytes = reply.ok ? Buffer.from(await reply.arrayBuffer()) : null;
+  // Plik wykazu z innego przebiegu niż części (przerwany zapis) nie mówi, co naprawdę jest wydane: wtedy liczą się części.
+  const same = bytes && (!before.wykazSha256 || createHash("sha256").update(bytes).digest("hex") === before.wykazSha256);
+  if (bytes && !same) log("plik wykazu nie pasuje do wydanych części; wykaz powstaje z samych części");
+  if (same) {
+    for (const line of gunzipSync(bytes).toString("utf8").split("\n")) if (line) held.set(line.slice(0, line.indexOf("\t")), line.slice(line.indexOf("\t") + 1));
     return held;
   }
-  if (reply.status !== 404) throw new Error(`Wykaz wydanych dokumentów: HTTP ${reply.status}`);
+  if (!reply.ok && reply.status !== 404) throw new Error(`Wykaz wydanych dokumentów: HTTP ${reply.status}`);
   for (const part of before.czesci) {
     // Najpierw cały plik: połączenie przerwane w połowie strumienia urwałoby wykaz.
     const target = path.join(output, "..", `wydana-${part.plik}`);
@@ -404,7 +408,7 @@ async function published(ids, read) {
       }
     }
     for await (const line of jsonLines(fs.createReadStream(target).pipe(createGunzip()))) {
-      const [id, kept] = (line.startsWith('{"card"') && read(line)) || [];
+      const [id, kept] = (line.startsWith('{"card"') && read(line, part.plik)) || [];
       // Kopia napisów: wycinek trzymałby w pamięci całą linię z tekstem dokumentu.
       if (id) held.set(Buffer.from(id).toString(), Buffer.from(kept).toString());
     }
@@ -420,9 +424,9 @@ async function fromSp() {
   if (fresh || !before) return fromCopy(copies.COPY_SETS.SP);
   const { spRulings, spTexts } = await import("./sp.mjs");
   const ids = `${name}-id.txt.gz`;
-  const held = await published(ids, (line) => {
+  const held = await published(ids, (line, file) => {
     const id = /^\{"card":\{"source":"SP","sourceId":"([^"]+)"/u.exec(line)?.[1];
-    return id && [id, SP_COPY_DAY];
+    return id && [id, file.includes("-przyrost-") ? JSON.parse(line).card.modified ?? SP_COPY_DAY : SP_COPY_DAY];
   });
   const first = !before.stanDo;
   through = new Date().toISOString().slice(0, 10);
@@ -529,6 +533,6 @@ if (state) {
   note += ` Plik ${file} wczytuje się jako ostatni: mówi aplikacji, że tej bazy nie trzeba już pobierać od początku.`;
   listed.push({ plik: file, dokumentow: 0, bezTresci: 0, bajtow: fs.statSync(path.join(output, file)).size, sha256: await sha(path.join(output, file)), adres: `${releases}/${name}/${file}` });
 }
-fs.writeFileSync(infoPath, `${JSON.stringify({ zrodlo: source, nazwa: label, dokumentow: grown?.dokumentow ?? total, pochodzenie: origin, uwaga: note, wersja: version, ...(through ? { stanDo: through, pominiete: grown.pominiete, pomocnicze: extra } : {}), zaktualizowano: new Date().toISOString(), format: "lex-case-law/1", czesci: listed }, null, 2)}\n`);
+fs.writeFileSync(infoPath, `${JSON.stringify({ zrodlo: source, nazwa: label, dokumentow: grown?.dokumentow ?? total, pochodzenie: origin, uwaga: note, wersja: version, ...(through ? { stanDo: through, pominiete: grown.pominiete, pomocnicze: extra, ...(extra[0]?.endsWith("-id.txt.gz") ? { wykazSha256: await sha(path.join(output, extra[0])) } : {}) } : {}), zaktualizowano: new Date().toISOString(), format: "lex-case-law/1", czesci: listed }, null, 2)}\n`);
 log(`${appended ? "dopisane: " : ""}${total} dokumentów w ${parts.length} częściach, ${(parts.reduce((sum, part) => sum + part.bytes, 0) / 1e9).toFixed(2)} GB`);
 finish("tak");
