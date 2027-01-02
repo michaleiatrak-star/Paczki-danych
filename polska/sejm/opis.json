@@ -1,11 +1,11 @@
 {
   "zrodlo": "SEJM",
   "nazwa": "Sejm — druki i przebieg procesów legislacyjnych",
-  "dokumentow": 6995,
+  "dokumentow": 7259,
   "bezTresci": 0,
-  "postep": "pełne pobieranie: 6. kadencja, druki, pozycja 858; pominięto 21 (błąd źródła, ostatnio nr druk:6/527); kontrola braków przerwana (HTTP_502 https://api.sejm.gov.pl/sejm/term10/prints), uzupełniono 668, niezapisane 2 (puste w źródle, błąd pobrania albo to samo orzeczenie z innego źródła); ponowienie po 2027-01-02 07:25",
-  "ostatniBlad": "HTTP_502 https://api.sejm.gov.pl/sejm/term6/prints",
-  "zaktualizowano": "2027-01-02T06:50:52.707Z",
+  "postep": "pełne pobieranie: 6. kadencja, druki, pozycja 858; pominięto 21 (błąd źródła, ostatnio nr druk:6/527); kontrola braków przerwana (HTTP_502 https://api.sejm.gov.pl/sejm/term10/prints), uzupełniono 932, niezapisane 2 (puste w źródle, błąd pobrania albo to samo orzeczenie z innego źródła)",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-02T10:35:59.719Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "plik": "sejm-nowe.lexcl.gz",
-      "bajtow": 292964,
-      "sha256": "7ec7481f860cfc8d5c6655367c3f542615d14a0fd269b5cf261375e577801354"
+      "bajtow": 321649,
+      "sha256": "8db3060c3aae60b78c263660fa8649c89e0b4ebd3b1dc1fddf12855c61c219f2"
     }
   ]
 }
