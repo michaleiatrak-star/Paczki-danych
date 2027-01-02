@@ -10,12 +10,12 @@
     "usuniete": []
   },
   "uwaga": "Codziennie dochodzi tylko to, co ELI ogłosiło albo zmieniło od poprzedniego dnia. Z tej kopii powstaje baza w instalatorze; zainstalowana aplikacja raz dziennie sama sprawdza zmiany.",
-  "zaktualizowano": "2027-01-02T10:04:58.965Z",
+  "zaktualizowano": "2027-01-02T12:58:13.929Z",
   "pliki": [
     {
       "plik": "core-law-seed.zip",
-      "bajtow": 114607126,
-      "sha256": "ad6b42727eb882211d824faaf9ea47d9976e6d3e3834c54c949fbb0dae9a435c",
+      "bajtow": 114607404,
+      "sha256": "df1a19fd09503186ad2080b8d9f7e778c7d72c27e14ddcde50b37194f2be5bb7",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/prawo-obowiazujace/core-law-seed.zip"
     }
   ]
