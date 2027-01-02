@@ -5,18 +5,23 @@
   "bezTresci": 193,
   "postep": "dział 3 z 6 (inne-decyzje-informacj), przejrzanych stron 11",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T22:51:01.478Z",
+  "zaktualizowano": "2027-01-02T04:48:04.303Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "ure-01.lexcl.gz",
-      "bajtow": 20962480,
-      "sha256": "352ad520eed5bc7ecb4e1dc04c385489a323d7c0e3b84fb41e772edbc6136a23"
+      "bajtow": 20379567,
+      "sha256": "e260e197c1fd4c026570d96a9f447d2c5755429cd0e447ef62d9d2264d414349"
+    },
+    {
+      "plik": "ure-02.lexcl.gz",
+      "bajtow": 5846293,
+      "sha256": "8b147a08095eeeaf9c8d608dec4660f1a3e7177c258fdf43e2eea5ca028bfc14"
     },
     {
       "plik": "ure-nowe.lexcl.gz",
-      "bajtow": 88969,
-      "sha256": "3605790ab75a0ab5fffde6510bab552cd301723ef75f181728cbd11942c7b685"
+      "bajtow": 6231,
+      "sha256": "ddc67f4fdb819d31e8a7425df58a7d596a4a3e7d024824ae63bb8fe7cebd6342"
     }
   ]
 }
