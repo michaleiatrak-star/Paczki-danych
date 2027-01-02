@@ -72,9 +72,11 @@ jobs:
         run: |
           set -o pipefail
           kod="$RUNNER_TEMP/aplikacja/app/lex-runtime/dist"
+          # Domyślnie baza czyta same ustawy; tu także rozporządzenia. Ustawienie w aplikacji użytkownika zostaje jego własne.
+          test -f "$RUNNER_TEMP/baza/$PLIK" && gunzip -c "$RUNNER_TEMP/baza/$PLIK" > "$RUNNER_TEMP/baza/law-history.sqlite"
+          node -e 'const { DatabaseSync } = require("node:sqlite"); const db = new DatabaseSync(process.argv[1]); db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT); INSERT OR REPLACE INTO meta (key, value) VALUES (\"mode\", \"ALL\")".replaceAll("\"", "\u0027")); db.close();' "$RUNNER_TEMP/baza/law-history.sqlite"
           # Wydanie sprzed codziennych zmian czyta wykaz aktów raz w tygodniu: bez daty ostatniego odczytu zrobi to dzisiaj.
           if [ -n "$ZMIANY_OD" ] || ! grep -q changesAt "$kod/law-history.js"; then
-            gunzip -c "$RUNNER_TEMP/baza/$PLIK" > "$RUNNER_TEMP/baza/law-history.sqlite"
             node - "$RUNNER_TEMP/baza/law-history.sqlite" <<'KONIEC'
           const { DatabaseSync } = require("node:sqlite");
           const db = new DatabaseSync(process.argv[2]);
