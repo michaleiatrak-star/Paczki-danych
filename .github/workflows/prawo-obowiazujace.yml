@@ -87,7 +87,7 @@ jobs:
           opis=$(node -p "const d=require('./polska/prawo-obowiazujace/opis.json'); d.nazwa+': '+d.aktow+' aktów. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
           if ! gh release view prawo-obowiazujace > /dev/null 2>&1; then gh release create prawo-obowiazujace --title "Prawo obowiązujące" --notes "$opis"; fi
           for proba in 1 2 3 4 5; do
-            if gh release upload prawo-obowiazujace "$RUNNER_TEMP/$PLIK" --clobber; then break; fi
+            if gh release upload prawo-obowiazujace "$RUNNER_TEMP/$PLIK" "$RUNNER_TEMP/odczytane-akty.jsonl.gz" --clobber; then break; fi
             if [ "$proba" = 5 ]; then exit 1; fi
             sleep $((proba * 15))
           done
