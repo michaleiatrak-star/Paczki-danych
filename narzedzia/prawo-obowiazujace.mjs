@@ -31,9 +31,12 @@ const changed = Object.keys(after).filter((eli) => eli in before && before[eli] 
 const removed = Object.keys(before).filter((eli) => !(eli in after));
 const file = path.resolve(arg("plik", ""));
 const described = (name) => ({ plik: path.basename(name), bajtow: fs.statSync(name).size, sha256: createHash("sha256").update(fs.readFileSync(name)).digest("hex"), adres: `https://github.com/michaleiatrak-star/Paczki-danych/releases/download/prawo-obowiazujace/${path.basename(name)}` });
-// Akty, które ELI ma tylko jako skan, z odczytanym tekstem: zainstalowana aplikacja bierze je stąd, bez nowej instalki.
+// Akty, które ELI ma tylko jako skan, z odczytanym tekstem: zainstalowana aplikacja bierze je stąd raz, dlatego opis
+// podaje plik dopiero, gdy odczytane są prawie wszystkie (później nowe akty bierze z ELI i odczytuje sama).
 const scans = path.join(path.dirname(file), "odczytane-akty.jsonl.gz");
-const read = Object.entries(JSON.parse(fs.readFileSync(path.join(copy, "index.json"), "utf8")).acts).sort(([a], [b]) => a.localeCompare(b)).flatMap(([eli, entry]) => {
+const states = JSON.parse(fs.readFileSync(path.join(copy, "index.json"), "utf8")).acts;
+const waiting = Object.values(states).filter((entry) => entry.scanWaits && !entry.fetchedAt).length;
+const read = Object.entries(states).sort(([a], [b]) => a.localeCompare(b)).flatMap(([eli, entry]) => {
   const source = path.join(copy, `${(entry.currentEli ?? eli).replaceAll("/", "_")}.json`);
   return entry.textSource === "ocr" && entry.fetchedAt && fs.existsSync(source) ? [`${JSON.stringify({ eli, entry, record: JSON.parse(fs.readFileSync(source, "utf8")) })}\n`] : [];
 });
@@ -47,7 +50,9 @@ fs.writeFileSync(path.join(folder, "opis.json"), `${JSON.stringify({
   ostatniaZmiana: { dodane: added, zmienione: changed, usuniete: removed },
   uwaga: "Codziennie dochodzi tylko to, co ELI ogłosiło albo zmieniło od poprzedniego dnia. Z tej kopii powstaje baza w instalatorze; zainstalowana aplikacja raz dziennie sama sprawdza zmiany.",
   zaktualizowano: new Date().toISOString(),
-  odczytaneSkany: { ...described(scans), aktow: read.length },
+  skanyCzekaja: waiting,
+  ...(waiting <= 0.05 * (waiting + read.length) ? { odczytaneSkany: { ...described(scans), aktow: read.length } } : {}),
   pliki: [described(file)]
 }, null, 2)}\n`);
+console.log(`odczytanych skanów ${read.length}, czeka ${waiting}`);
 console.log(`aktów ${held} (przed: ${heldBefore}); dodane ${added.length}, zmienione ${changed.length}, usunięte ${removed.length}; odczyt ${report.minutes} min`);
