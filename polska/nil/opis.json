@@ -2,21 +2,21 @@
   "zrodlo": "NIL",
   "nazwa": "NIL — prawomocne orzeczenia sądów lekarskich",
   "dokumentow": 274,
-  "bezTresci": 1,
+  "bezTresci": 0,
   "postep": "pierwszy przegląd w toku",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-02T07:49:51.798Z",
+  "zaktualizowano": "2027-01-02T19:17:37.772Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "nil-01.lexcl.gz",
-      "bajtow": 2748544,
-      "sha256": "71339deb288000dd786f306aac475b084fd690742485b5da619a6345281214dd"
+      "bajtow": 2663994,
+      "sha256": "6535925db19f844317e3ec9a82c897d9a326c5a19598faf363985be115a98fd8"
     },
     {
       "plik": "nil-nowe.lexcl.gz",
-      "bajtow": 342472,
-      "sha256": "4cdce12682dcb9d92cd8df94d043596d2c200cfe9c96cf9e6e2bbf2a07aaa336"
+      "bajtow": 102285,
+      "sha256": "7683f51fa0eb3822dd6facff1d0987a09bd14bae2ca319cc50f1afb61219eb49"
     }
   ]
 }

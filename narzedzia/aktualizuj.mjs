@@ -294,6 +294,9 @@ if (documents > 0) {
     // Około 1/4 objętości po spakowaniu: pierwsza budowa nie mieści się w pamięci, idzie wprost do części.
     if (pending > NEW_BYTES * 8) { toParts = true; changed.length = 0; }
   }
+  // Dokumentów z treścią nie może ubyć: pusta karta z nowszej części nie zastępuje tej, która treść ma.
+  const filled = before ? before.dokumentow - before.bezTresci : 0;
+  if (documents - withoutText < filled * 0.98) throw new Error(`Treści ubyło z ${filled} do ${documents - withoutText} dokumentów; paczki zostają bez zmian`);
   // Nic nowego i nic do dokończenia: pliki zostają, żeby historia repozytorium nie rosła bez powodu.
   const ageDays = before?.zaktualizowano ? (Date.now() - Date.parse(before.zaktualizowano)) / 86_400_000 : Infinity;
   if (!fresh && documents === before?.dokumentow && ((note || progress === before.postep) || ageDays < 7) && (note || !/w toku|pełne pobieranie|od najnowszych|nie rozpoczęto/u.test(progress))) {
