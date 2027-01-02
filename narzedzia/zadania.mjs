@@ -35,7 +35,9 @@ const nil = find("polska/nil", "opis.json");
 claude.push(`NIL: porównać publiczny folder orzeczeń z paczką (${number(nil.dokumentow)} dokumentów, bez treści ${number(nil.bezTresci)}), odczytać nowe w publicznym podglądzie i dopisać do \`polska/nil\`.`);
 const decisions = find("polska/uokik", "czesci.json");
 claude.push(`UOKiK: sprawdzić, czy otwarta kopia decyzji ma wersję nowszą niż \`${decisions.wersja.slice(0, 12)}\` (pobrana ${decisions.zaktualizowano.slice(0, 10)}). Strona decyzji odrzuca automaty, więc jej nie czytać.`);
-const unread = sources.filter((source) => source.bezTresci > 0);
+// OSD: 9 plików OIRP Wrocław, których strona nie dopuszcza automatów, a użytkownik oddał wszystko, co miał (2027-01-02).
+const closed = { OSD: 9 };
+const unread = sources.filter((source) => source.bezTresci > (closed[source.zrodlo] ?? 0));
 if (unread.length) claude.push(`Dokumenty bez treści: ustalić, czy to skany w kolejce, puste pliki w źródle, czy błąd odczytu:\n${unread.map((source) => `  - ${source.nazwa}: ${number(source.bezTresci)}`).join("\n")}`);
 const broken = sources.filter((source) => source.ostatniBlad);
 if (broken.length) claude.push(`Źródła, których ostatni przebieg skończył się błędem:\n${broken.map((source) => `  - ${source.nazwa}: ${String(source.ostatniBlad).slice(0, 160)}`).join("\n")}`);
@@ -48,7 +50,6 @@ const rpo = find("polska/rpo", "opis.json");
 user.push(`RPO: eksport bazy z aplikacji, bo strona wymaga sesji w przeglądarce (ostatnia paczka ${rpo.zaktualizowano.slice(0, 10)}, ${number(rpo.dokumentow)} dokumentów).`);
 const clauses = find("polska/uokik", "opis.json");
 user.push(`UOKiK, rejestr klauzul: eksport z aplikacji, bo rejestr wymaga weryfikacji w przeglądarce (ostatnia paczka ${clauses.zaktualizowano.slice(0, 10)}).`);
-user.push("OIRP Wrocław: orzeczenia dyscyplinarne, strona nie dopuszcza automatów.");
 user.push("RIO: zamknięte archiwa izb, tylko jeśli w aplikacji jest ich więcej niż w paczce.");
 user.push("Druki sejmowe I–V kadencji, jeśli masz je z innego źródła.");
 
