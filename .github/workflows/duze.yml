@@ -4,7 +4,7 @@ on:
   schedule:
     # Codziennie: baza bez zmian w źródle kończy od razu, a NSA dopisuje tylko nowe orzeczenia.
     - cron: '11 3 * * *'
-    # SN osobno, spokojnym tempem: kolejne przebiegi dobierają następne orzeczenia, a gdy baza jest pełna,
+    # SN i EUREKA osobno, spokojnym tempem: kolejne przebiegi dobierają następne orzeczenia, a gdy baza jest pełna,
     # dochodzą tylko nowe.
     - cron: '23 1,7,13,19 * * *'
   workflow_dispatch:
@@ -13,7 +13,7 @@ on:
         description: Baza do zbudowania
         # Lista wyboru: GitHub odrzuca nieznaną nazwę od razu, zanim powstanie przebieg.
         type: choice
-        options: [wszystkie, SP, CBOSA, EUREKA, KIO, UOKIK, SN]
+        options: [wszystkie, spokojne, SP, CBOSA, EUREKA, KIO, UOKIK, SN]
         default: wszystkie
       od_nowa:
         description: Cała baza od nowa (CBOSA, SN), nie same przyrosty
@@ -24,7 +24,7 @@ on:
         default: ''
 
 concurrency:
-  group: duze-${{ (inputs.zrodlo == 'SN' || github.event.schedule == '23 1,7,13,19 * * *') && 'sn' || 'pozostale' }}
+  group: duze-${{ (inputs.zrodlo == 'SN' || inputs.zrodlo == 'EUREKA' || inputs.zrodlo == 'spokojne' || github.event.schedule == '23 1,7,13,19 * * *') && 'sn' || 'pozostale' }}
   cancel-in-progress: false
 
 permissions:
@@ -39,9 +39,9 @@ jobs:
     steps:
       - id: lista
         env:
-          WYBRANE: ${{ inputs.zrodlo || (github.event.schedule == '23 1,7,13,19 * * *' && 'SN' || 'wszystkie') }}
+          WYBRANE: ${{ inputs.zrodlo || (github.event.schedule == '23 1,7,13,19 * * *' && 'spokojne' || 'wszystkie') }}
         run: |
-          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","EUREKA","KIO","UOKIK"]'; else lista="[\"$WYBRANE\"]"; fi
+          if [ "$WYBRANE" = wszystkie ]; then lista='["SP","CBOSA","KIO","UOKIK"]'; elif [ "$WYBRANE" = spokojne ]; then lista='["SN","EUREKA"]'; else lista="[\"$WYBRANE\"]"; fi
           echo "zrodla=$lista" >> "$GITHUB_OUTPUT"
       - name: Kod ostatniego wydania aplikacji
         env:

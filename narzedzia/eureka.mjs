@@ -1,23 +1,28 @@
 // Interpretacje podatkowe z urzędowej wyszukiwarki EUREKA: wykaz okresami według dnia wydania i treść pojedynczych
-// dokumentów. Serwis bywa przeciążony, więc pytania idą dwoma torami, a odmowa oznacza czekanie.
+// dokumentów. Po kilkuset szybkich zapytaniach serwis przestaje odpowiadać na ponad godzinę, więc pytania idą
+// pojedynczo, z przerwą, a wykaz dużymi stronami. Gdy mimo to zamilknie, resztę dobiera następny przebieg.
 const API = "https://eureka.mf.gov.pl/api/public/v1";
-const PAGE = 100;
+const PAGE = 1000;
+const GAP_MS = 3000;
 const SPAN = 31;
 // Tyle dni wstecz sprawdza się codziennie: interpretacje dochodzą z opóźnieniem i zmieniają stan.
 const BACK = 400;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const addDays = (day, count) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
 
+let asked = 0;
 async function ask(path, body) {
   for (let attempt = 1; ; attempt += 1) {
+    await wait(Math.max(0, asked + GAP_MS - Date.now()));
+    asked = Date.now();
     try {
       const reply = await fetch(`${API}/${path}`, { signal: AbortSignal.timeout(60_000), ...(body ? { method: "POST", body: JSON.stringify(body) } : {}), headers: { accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) } });
       if (reply.status === 404) return null;
       if (!reply.ok) throw new Error(`EUREKA: HTTP ${reply.status}`);
       return await reply.json();
     } catch (error) {
-      if (attempt >= 6) throw error;
-      await wait(10_000 * attempt);
+      if (attempt >= 4) throw error;
+      await wait(20_000 * attempt);
     }
   }
 }
@@ -54,10 +59,18 @@ export async function eurekaDocuments({ sync, plain, held, today, until, limit, 
   // Serwis zrywa czasem połączenia na kilkanaście minut: dzień, którego wykaz nie przyszedł, czeka na następny przebieg.
   const missed = new Set();
   let refused = 0;
-  for (const day of [...days].filter((item) => item < start).sort().reverse()) {
-    if (refused >= 3 || Date.now() > until) { missed.add(day); continue; }
-    try { await period(day, day, found); refused = 0; } catch { refused += 1; missed.add(day); }
+  // Dni z dokumentami bez treści idą okresami: jedno pytanie zamiast osobnego o każdy dzień.
+  const spans = [];
+  for (const day of [...days].filter((item) => item < start).sort()) {
+    if (spans.length && day < addDays(spans.at(-1)[0], SPAN)) spans.at(-1).push(day);
+    else spans.push([day]);
   }
+  const older = new Map();
+  for (const span of spans.reverse()) {
+    if (refused >= 2 || Date.now() > until) { span.forEach((day) => missed.add(day)); continue; }
+    try { await period(span[0], span.at(-1), older); refused = 0; } catch { refused += 1; span.forEach((day) => missed.add(day)); }
+  }
+  for (const [id, hit] of older) if (!found.has(id)) found.set(id, hit);
   const unseen = missed.size ? [...held.values()].filter((kept) => { const [day, text] = kept.split("\t"); return text === "0" && missed.has(day); }).length : 0;
   if (missed.size) log(`wykaz nie przyszedł dla ${missed.size} dni, dokumentów do dobrania później: ${unseen}`);
   const wanted = [...found].filter(([id, hit]) => {
@@ -65,38 +78,36 @@ export async function eurekaDocuments({ sync, plain, held, today, until, limit, 
     return !text || text === "0" || (stateOf(hit) !== "" && stateOf(hit) !== state);
   }).sort(([a], [b]) => Number(b) - Number(a));
   log(`w wykazie od ${start} ${announced}; do pobrania ${wanted.length}: nowych ${wanted.filter(([id]) => !held.has(id)).length}, bez treści ${wanted.filter(([id]) => held.get(id)?.split("\t")[1] === "0").length}`);
-  let next = 0;
   let waiting = Math.max(0, wanted.length - limit) + unseen;
   let added = 0;
   let read = 0;
   let row = 0;
   const last = Math.min(wanted.length, limit);
-  await Promise.all([0, 1].map(async () => {
-    while (next < last) {
-      const [id, hit] = wanted[next++];
-      if (Date.now() > until || row >= 10) { waiting += 1; continue; }
-      let document;
-      try {
-        document = await ask(`informacje/${id}`);
-        row = 0;
-      } catch {
-        row += 1;
-        waiting += 1;
-        continue;
-      }
-      const { text, fields } = document ? sync.eurekaText(document) : { text: "", fields: {} };
-      const signature = one(hit.SYG) ?? fields.SYG ?? "";
-      const date = (one(hit.DT_WYD) ?? fields.DT_WYD ?? "").slice(0, 10) || null;
-      await store({
-        source: "EUREKA", sourceId: id, court: "EUREKA (Ministerstwo Finansów)", courtType: "TAX", division: null, signatures: signature ? [signature] : [], date,
-        kind: one(hit.KATEGORIA_INFORMACJI), judges: [], keywords: sync.eurekaStatus(fields, hit.STATUS_INFORMACJI), legalBases: [], summary: one(hit.TEZA) ? squeeze(one(hit.TEZA)) : null,
-        url: `https://eureka.mf.gov.pl/informacje/podglad/${id}`, modified: one(hit.STATUS_INFORMACJI)
-      }, text);
-      if (!held.has(id)) added += 1;
-      held.set(id, `${date ?? ""}\t${text.length > 40 ? 1 : 2}\t${stateOf(hit)}`);
-      read += 1;
-      if (read % 500 === 0) log(`odczytane ${read} z ${last}`);
+  for (let next = 0; next < last; next += 1) {
+    const [id, hit] = wanted[next];
+    if (Date.now() > until || row >= 3) { waiting += last - next; break; }
+    let document;
+    try {
+      document = await ask(`informacje/${id}`);
+      row = 0;
+    } catch (error) {
+      row += 1;
+      waiting += 1;
+      if (row === 3) log(`serwis przestał odpowiadać po ${read} dokumentach (${error.message}); reszta w następnym przebiegu`);
+      continue;
     }
-  }));
+    const { text, fields } = document ? sync.eurekaText(document) : { text: "", fields: {} };
+    const signature = one(hit.SYG) ?? fields.SYG ?? "";
+    const date = (one(hit.DT_WYD) ?? fields.DT_WYD ?? "").slice(0, 10) || null;
+    await store({
+      source: "EUREKA", sourceId: id, court: "EUREKA (Ministerstwo Finansów)", courtType: "TAX", division: null, signatures: signature ? [signature] : [], date,
+      kind: one(hit.KATEGORIA_INFORMACJI), judges: [], keywords: sync.eurekaStatus(fields, hit.STATUS_INFORMACJI), legalBases: [], summary: one(hit.TEZA) ? squeeze(one(hit.TEZA)) : null,
+      url: `https://eureka.mf.gov.pl/informacje/podglad/${id}`, modified: one(hit.STATUS_INFORMACJI)
+    }, text);
+    if (!held.has(id)) added += 1;
+    held.set(id, `${date ?? ""}\t${text.length > 40 ? 1 : 2}\t${stateOf(hit)}`);
+    read += 1;
+    if (read % 500 === 0) log(`odczytane ${read} z ${last}`);
+  }
   return { waiting, added };
 }

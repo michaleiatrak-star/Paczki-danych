@@ -485,7 +485,7 @@ async function fromEureka() {
 const SOURCES = { SN: fromSn, SP: fromSp, EUREKA: fromEureka, CBOSA: fromNsa, KIO: () => fromCopy(copies.COPY_SETS.KIO), UOKIK: () => fromCopy(UOKIK_SET) };
 if (!SOURCES[source]) throw new Error(`Nieznane źródło „${source}”. Dostępne: ${Object.keys(SOURCES).join(", ")}`);
 if (!(await SOURCES[source]())) {
-  log("bez zmian w źródle");
+  log("nic nowego do zapisania: źródło bez zmian albo przestało odpowiadać (powód w wierszach wyżej)");
   finish("nie");
 }
 for (const part of years.values()) part.gzip.end();
