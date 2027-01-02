@@ -2,10 +2,10 @@
   "zrodlo": "RIO",
   "nazwa": "RIO — uchwały kolegiów, rozstrzygnięcia nadzorcze i stanowiska KR RIO",
   "dokumentow": 18571,
-  "bezTresci": 1325,
+  "bezTresci": 187,
   "postep": "pełny przegląd zakończony 2027-01-01; ponowny przegląd: część 16 z 21 (rio-lodz-wyjasnienia), przejrzanych stron 28",
-  "ostatniBlad": "fetch failed (ECONNRESET) · ",
-  "zaktualizowano": "2027-01-02T04:47:58.497Z",
+  "ostatniBlad": null,
+  "zaktualizowano": "2027-01-02T15:07:31.761Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -15,13 +15,18 @@
     },
     {
       "plik": "rio-02.lexcl.gz",
-      "bajtow": 15755250,
-      "sha256": "a24a1442df8756f9338ef6e6a9e8cd250a51cb9e530b5f45b8614a4795ff7adb"
+      "bajtow": 15453461,
+      "sha256": "d6ff15a7757d9510f880a04f5f7114a2f2a709ff7c44c5aa0f1543b2b27b2a39"
+    },
+    {
+      "plik": "rio-03.lexcl.gz",
+      "bajtow": 1731111,
+      "sha256": "6e535b2888753307e1828b507b6a653e9f88fc3901cc3396903370026fac4394"
     },
     {
       "plik": "rio-nowe.lexcl.gz",
       "bajtow": 16555,
-      "sha256": "47d507b2b7b2ac1f39b76873cb616fd1d3a9cb8a58f7f280683a0d4efb55dde5"
+      "sha256": "36a183d4d1ed4cbf37bb3169916ce51abb7b1528dbded86d38bc6fe7d32d28ee"
     }
   ]
 }
