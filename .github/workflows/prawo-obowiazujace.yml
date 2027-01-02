@@ -69,6 +69,12 @@ jobs:
           MINUTY: ${{ inputs.minuty || '150' }}
         run: |
           kod="$RUNNER_TEMP/aplikacja"
+          # Strony aktów będących skanem, odczytane przez skany.yml, dochodzą do stron z kodu aplikacji.
+          mkdir -p "$RUNNER_TEMP/strony/odczyt-wydanie"
+          if curl -fsSL --retry 5 -o "$RUNNER_TEMP/strony.zip" "https://github.com/$GITHUB_REPOSITORY/releases/download/prawo-obowiazujace/odczytane-skany.zip"; then
+            unzip -oq "$RUNNER_TEMP/strony.zip" -d "$RUNNER_TEMP/strony/odczyt-wydanie"
+            node narzedzia/skany-aktow.mjs --polacz "$RUNNER_TEMP/strony" --wyjscie "$kod/core-law-ocr"
+          fi
           node "$kod/app/lex-runtime/dist/core-law-seed-build.js" "$kod/Wersja rozwojowa rozpakowana" "$RUNNER_TEMP/kopia" --max-minutes "$MINUTY" --full-catalog --ocr-pages "$kod/core-law-ocr"
           (cd "$RUNNER_TEMP/kopia" && zip -qr "$RUNNER_TEMP/$PLIK" .)
           node narzedzia/prawo-obowiazujace.mjs --kopia "$RUNNER_TEMP/kopia" --przed "$RUNNER_TEMP/przed.json" --plik "$RUNNER_TEMP/$PLIK"
