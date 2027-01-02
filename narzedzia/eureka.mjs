@@ -7,6 +7,8 @@ const GAP_MS = 3000;
 const SPAN = 31;
 // Tyle dni wstecz sprawdza się codziennie: interpretacje dochodzą z opóźnieniem i zmieniają stan.
 const BACK = 400;
+// Gdy serwis zamilknie już przy wykazie, przebieg czeka, aż znów zacznie odpowiadać.
+const SILENT_MS = 70 * 60_000;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const addDays = (day, count) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10);
 
@@ -54,7 +56,15 @@ export async function eurekaDocuments({ sync, plain, held, today, until, limit, 
   const start = addDays(today, -BACK);
   const found = new Map();
   let announced = 0;
-  for (let from = start; from <= today; from = addDays(from, SPAN)) announced += await period(from, [addDays(from, SPAN - 1), today].sort()[0], found);
+  for (let from = start; from <= today; from = addDays(from, SPAN)) {
+    for (;;) {
+      try { announced += await period(from, [addDays(from, SPAN - 1), today].sort()[0], found); break; } catch (error) {
+        if (Date.now() + SILENT_MS > until) throw error;
+        log(`serwis nie oddaje wykazu od ${from} (${error.message}); ponowna próba za ${SILENT_MS / 60_000} minut`);
+        await wait(SILENT_MS);
+      }
+    }
+  }
   if (found.size < announced * 0.999) throw new Error(`Wykaz EUREKA jest niepełny: ${found.size} z ${announced}`);
   // Serwis zrywa czasem połączenia na kilkanaście minut: dzień, którego wykaz nie przyszedł, czeka na następny przebieg.
   const missed = new Set();
