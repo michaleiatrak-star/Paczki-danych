@@ -1,16 +1,16 @@
 {
   "zrodlo": "SN",
   "nazwa": "Sąd Najwyższy",
-  "dokumentow": 30165,
+  "dokumentow": 39457,
   "pochodzenie": "publiczny interfejs repozytorium orzeczeń SN (repozytorium2.sn.pl)",
-  "uwaga": "Stan: 2027-01-01. Nowe orzeczenia dochodzą codziennie jako osobne części. Do dobrania w następnym przebiegu: 180622.",
-  "wersja": "sn-2027-01-01",
-  "stanDo": "2027-01-01",
-  "pominiete": 180622,
+  "uwaga": "Stan: 2027-01-02. Nowe orzeczenia dochodzą codziennie jako osobne części. Do dobrania w następnym przebiegu: 171330.",
+  "wersja": "sn-2027-01-02",
+  "stanDo": "2027-01-02",
+  "pominiete": 171330,
   "pomocnicze": [
     "sn-id.txt.gz"
   ],
-  "zaktualizowano": "2027-01-02T02:11:56.689Z",
+  "zaktualizowano": "2027-01-02T13:18:17.271Z",
   "format": "lex-case-law/1",
   "czesci": [
     {
@@ -28,6 +28,14 @@
       "bajtow": 24237456,
       "sha256": "1a25e145364592bec0b5b20279a469c29f0c9c572c36935827720b91a29a41b8",
       "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sn/sn-2026.lexcl.gz"
+    },
+    {
+      "plik": "sn-przyrost-2027-01-02-0805.lexcl.gz",
+      "dokumentow": 9292,
+      "bezTresci": 0,
+      "bajtow": 24194909,
+      "sha256": "19e06762fad7235e06833b08a4f7213d7662f07b310501df3b871902c845f8e0",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sn/sn-przyrost-2027-01-02-0805.lexcl.gz"
     }
   ]
 }
