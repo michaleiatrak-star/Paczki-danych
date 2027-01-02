@@ -1,5 +1,5 @@
 // Opis bazy prawa uchylonego i kontrola, że nowy plik nie jest uboższy od dotychczasowego.
-//   node narzedzia/prawo-uchylone.mjs --app <katalog runtime aplikacji z dist> --baza <katalog z plikiem> [--katalog .]
+//   node narzedzia/prawo-uchylone.mjs --app <katalog runtime aplikacji z dist> --baza <katalog z plikiem> [--katalog polska]
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,7 +11,7 @@ const arg = (name, fallback) => {
 };
 const { HISTORY_PACK, LawHistory } = await import(pathToFileURL(path.join(path.resolve(arg("app", "")), "dist/law-history.js")).href);
 const base = path.resolve(arg("baza", ""));
-const folder = path.join(path.resolve(arg("katalog", ".")), "prawo-uchylone");
+const folder = path.join(path.resolve(arg("katalog", "polska")), "prawo-uchylone");
 const history = new LawHistory(base);
 const held = history.status();
 history.close();

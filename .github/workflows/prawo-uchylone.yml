@@ -92,7 +92,7 @@ jobs:
       - name: Publikacja
         if: steps.odczyt.outputs.zmiany == 'tak'
         run: |
-          opis=$(node -p "const d=require('./prawo-uchylone/opis.json'); d.nazwa+': '+d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
+          opis=$(node -p "const d=require('./polska/prawo-uchylone/opis.json'); d.nazwa+': '+d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
           if ! gh release view prawo-uchylone > /dev/null 2>&1; then gh release create prawo-uchylone --title "Prawo uchylone i dawne teksty jednolite" --notes "$opis"; fi
           for proba in 1 2 3 4 5; do
             if gh release upload prawo-uchylone "$RUNNER_TEMP/baza/$PLIK" --clobber; then break; fi
@@ -102,9 +102,9 @@ jobs:
           gh release edit prawo-uchylone --notes "$opis"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- prawo-uchylone
+          git add -- polska/prawo-uchylone
           git diff --cached --quiet && exit 0
-          git commit --quiet -m "Prawo uchylone: $(node -p "const d=require('./prawo-uchylone/opis.json'); d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń'")"
+          git commit --quiet -m "Prawo uchylone: $(node -p "const d=require('./polska/prawo-uchylone/opis.json'); d.ustawy+' ustaw i dekretów, '+d.rozporzadzenia+' rozporządzeń'")"
           for proba in 1 2 3 4 5 6 7 8; do
             if git push --quiet origin HEAD:main; then exit 0; fi
             sleep $((proba * 5))

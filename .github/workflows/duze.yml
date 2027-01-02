@@ -121,8 +121,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           nazwa=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
-          tytul=$(node -p "require('./$nazwa/czesci.json').nazwa")
-          opis=$(node -p "const d=require('./$nazwa/czesci.json'); d.dokumentow+' dokumentów. Pochodzenie: '+d.pochodzenie+'. '+d.uwaga")
+          tytul=$(node -p "require('./polska/$nazwa/czesci.json').nazwa")
+          opis=$(node -p "const d=require('./polska/$nazwa/czesci.json'); d.dokumentow+' dokumentów. Pochodzenie: '+d.pochodzenie+'. '+d.uwaga")
           if gh release view "$nazwa" > /dev/null 2>&1; then
             gh release edit "$nazwa" --title "$tytul" --notes "$opis"
           else
@@ -137,12 +137,12 @@ jobs:
           done
           # Część, której nowy podział już nie ma, znika z listy plików.
           gh release view "$nazwa" --json assets --jq '.assets[].name' | while read -r plik; do
-            node -e 'const d=require(process.argv[1]); process.exit(d.czesci.some((item) => item.plik === process.argv[2]) || (d.pomocnicze ?? []).includes(process.argv[2]) ? 0 : 1)' "$PWD/$nazwa/czesci.json" "$plik" || gh release delete-asset "$nazwa" "$plik" --yes
+            node -e 'const d=require(process.argv[1]); process.exit(d.czesci.some((item) => item.plik === process.argv[2]) || (d.pomocnicze ?? []).includes(process.argv[2]) ? 0 : 1)' "$PWD/polska/$nazwa/czesci.json" "$plik" || gh release delete-asset "$nazwa" "$plik" --yes
           done
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- "$nazwa"
-          git commit --quiet -m "$ZRODLO: $(node -p "require('./$nazwa/czesci.json').dokumentow") dokumentów w częściach"
+          git add -- "polska/$nazwa"
+          git commit --quiet -m "$ZRODLO: $(node -p "require('./polska/$nazwa/czesci.json').dokumentow") dokumentów w częściach"
           for proba in 1 2 3 4 5 6 7 8; do
             if git push --quiet origin HEAD:main; then exit 0; fi
             sleep $((proba * 5 + RANDOM % 10))

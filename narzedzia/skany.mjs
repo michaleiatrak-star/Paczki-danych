@@ -19,7 +19,7 @@ const [shard, shards] = arg("czesc", "0/1").split("/").map(Number);
 const until = Date.now() + Number(arg("minuty", "300")) * 60_000;
 const output = path.resolve(arg("wyjscie", "odczyt"));
 const limit = Number(arg("limit", "0")) || Infinity;
-const root = path.resolve(arg("katalog", "."));
+const root = path.resolve(arg("katalog", "polska"));
 const folder = path.join(root, source.toLowerCase());
 fs.mkdirSync(output, { recursive: true });
 const dist = (name) => import(pathToFileURL(path.join(app, "dist", `${name}.js`)).href);

@@ -75,7 +75,7 @@ jobs:
       - name: Publikacja
         run: |
           # Kopia pamięta, kiedy i co sprawdzono, więc idzie do wydania także w dniu bez zmian.
-          opis=$(node -p "const d=require('./prawo-obowiazujace/opis.json'); d.nazwa+': '+d.aktow+' aktów. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
+          opis=$(node -p "const d=require('./polska/prawo-obowiazujace/opis.json'); d.nazwa+': '+d.aktow+' aktów. Stan: '+d.zaktualizowano.slice(0,10)+'. '+d.uwaga")
           if ! gh release view prawo-obowiazujace > /dev/null 2>&1; then gh release create prawo-obowiazujace --title "Prawo obowiązujące" --notes "$opis"; fi
           for proba in 1 2 3 4 5; do
             if gh release upload prawo-obowiazujace "$RUNNER_TEMP/$PLIK" --clobber; then break; fi
@@ -85,8 +85,8 @@ jobs:
           gh release edit prawo-obowiazujace --notes "$opis"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- prawo-obowiazujace
-          git commit --quiet -m "Prawo obowiązujące: $(node -p "const d=require('./prawo-obowiazujace/opis.json'), z=d.ostatniaZmiana; d.aktow+' aktów, dodane '+z.dodane.length+', zmienione '+z.zmienione.length+', usunięte '+z.usuniete.length")"
+          git add -- polska/prawo-obowiazujace
+          git commit --quiet -m "Prawo obowiązujące: $(node -p "const d=require('./polska/prawo-obowiazujace/opis.json'), z=d.ostatniaZmiana; d.aktow+' aktów, dodane '+z.dodane.length+', zmienione '+z.zmienione.length+', usunięte '+z.usuniete.length")"
           for proba in 1 2 3 4 5 6 7 8; do
             if git push --quiet origin HEAD:main; then exit 0; fi
             sleep $((proba * 5))

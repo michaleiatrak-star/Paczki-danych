@@ -106,7 +106,7 @@ jobs:
         env:
           ZRODLO: ${{ matrix.zrodlo }}
         run: |
-          folder=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          folder=polska/$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$folder"

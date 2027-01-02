@@ -1,6 +1,6 @@
 // Opis kopii prawa obowiązującego i kontrola, że nowa kopia nie jest uboższa od dotychczasowej.
 //   node narzedzia/prawo-obowiazujace.mjs --kopia <katalog kopii> --przed <wykaz.json> --wykaz          (zapis stanu przed odczytem)
-//   node narzedzia/prawo-obowiazujace.mjs --kopia <katalog kopii> --przed <wykaz.json> --plik <kopia.zip> [--katalog .]
+//   node narzedzia/prawo-obowiazujace.mjs --kopia <katalog kopii> --przed <wykaz.json> --plik <kopia.zip> [--katalog polska]
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +29,7 @@ const added = Object.keys(after).filter((eli) => !(eli in before));
 const changed = Object.keys(after).filter((eli) => eli in before && before[eli] !== after[eli]);
 const removed = Object.keys(before).filter((eli) => !(eli in after));
 const file = path.resolve(arg("plik", ""));
-const folder = path.join(path.resolve(arg("katalog", ".")), "prawo-obowiazujace");
+const folder = path.join(path.resolve(arg("katalog", "polska")), "prawo-obowiazujace");
 fs.mkdirSync(folder, { recursive: true });
 fs.writeFileSync(path.join(folder, "opis.json"), `${JSON.stringify({
   zrodlo: "ELI",

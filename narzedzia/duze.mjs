@@ -1,7 +1,7 @@
 // Buduje paczki dużej bazy w częściach po latach: sądy powszechne (SP), sądy administracyjne (CBOSA), EUREKA,
 // orzeczenia KIO, decyzje Prezesa UOKiK i Sąd Najwyższy (publiczny interfejs repozytorium SN).
 // SP: kopia portalu, a po niej nowe i zmienione orzeczenia z urzędowego interfejsu portalu (sp.mjs).
-//   node narzedzia/duze.mjs --app <katalog runtime aplikacji z dist> --zrodlo SP --wyjscie <katalog na części> [--katalog .]
+//   node narzedzia/duze.mjs --app <katalog runtime aplikacji z dist> --zrodlo SP --wyjscie <katalog na części> [--katalog polska]
 // SP, EUREKA i KIO: otwarte kopie baz urzędowych, te same, z których korzysta aplikacja. UOKIK: otwarty zbiór
 // decyzji (ponowne wykorzystanie informacji sektora publicznego). CBOSA: plik całej
 // bazy udostępniany przez NSA wraz z późniejszymi przyrostami. Wiersze składa kod aplikacji.
@@ -23,7 +23,7 @@ const arg = (name, fallback) => {
 };
 const app = path.resolve(arg("app", ""));
 const source = arg("zrodlo", "");
-const root = path.resolve(arg("katalog", "."));
+const root = path.resolve(arg("katalog", "polska"));
 const output = path.resolve(arg("wyjscie", "czesci"));
 const releases = arg("adres", "https://github.com/michaleiatrak-star/Paczki-danych/releases/download");
 // Plik w wydaniu GitHuba może mieć do 2 GB; mniejszą część łatwiej pobrać i wczytać.

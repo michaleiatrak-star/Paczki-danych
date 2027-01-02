@@ -187,7 +187,7 @@ jobs:
         if: inputs.zrodlo != 'PRAWO'
         run: |
           tar -xzf "$RUNNER_TEMP/pobrane/program/program.tgz" -C "$RUNNER_TEMP"
-          folder=$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
+          folder=polska/$(echo "$ZRODLO" | tr '[:upper:]' '[:lower:]')
           cat "$RUNNER_TEMP"/pobrane/odczyt-*/*.lexcl.gz > "$RUNNER_TEMP/odczyt.lexcl.gz"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

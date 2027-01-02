@@ -1,5 +1,5 @@
 // Aktualizuje jedną bazę: wczytuje jej paczki, pobiera ze źródła to, czego brakuje, i zapisuje paczki z powrotem.
-//   node narzedzia/aktualizuj.mjs --app <katalog runtime aplikacji z dist> --zrodlo KIO --minuty 30 [--katalog .]
+//   node narzedzia/aktualizuj.mjs --app <katalog runtime aplikacji z dist> --zrodlo KIO --minuty 30 [--katalog polska]
 //   node narzedzia/aktualizuj.mjs --app <…> --zrodlo NIL --minuty 0 --eksport <paczka z aplikacji> --imiona <given_names_pesel.tsv>
 // Pobiera i zapisuje kod samej aplikacji (case-law-sync, case-law-db), więc format jest zawsze ten, który przyjmuje
 // import w aplikacji. Źródeł chronionych weryfikacją przed automatami skrypt nie próbuje obchodzić.
@@ -19,7 +19,7 @@ const arg = (name, fallback) => {
 const app = path.resolve(arg("app", ""));
 const source = arg("zrodlo", "");
 const minutes = Number(arg("minuty", "30"));
-const root = path.resolve(arg("katalog", "."));
+const root = path.resolve(arg("katalog", "polska"));
 // GitHub odrzuca pliki powyżej 100 MB; paczka z nowościami jest przepisywana codziennie, więc pozostaje mała.
 const PART_BYTES = Number(arg("czesc-mb", "45")) * 1024 * 1024;
 const NEW_BYTES = Number(arg("nowe-mb", "1")) * 1024 * 1024;
