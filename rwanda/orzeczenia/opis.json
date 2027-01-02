@@ -3,14 +3,19 @@
   "nazwa": "Rwanda — orzeczenia i zbiory orzeczeń",
   "portal": "amategeko.gov.rw",
   "dokumentow": 1643,
-  "bezTresci": 28,
-  "zaktualizowano": "2027-01-02T04:41:32.355Z",
+  "bezTresci": 8,
+  "zaktualizowano": "2027-01-02T11:17:05.927Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "orzeczenia-01.lexcl.gz",
       "bajtow": 26258026,
       "sha256": "0c5978cd4adda954c6c87bb0943db7102312f8329c922b7afcec85dbd762c7a3"
+    },
+    {
+      "plik": "orzeczenia-nowe.lexcl.gz",
+      "bajtow": 2343640,
+      "sha256": "8ddc9d0e46eadb038dda5b88a30bcf8fe4ef69c7b03bfab710626e208542d355"
     }
   ]
 }

@@ -3,14 +3,19 @@
   "nazwa": "Rwanda — akty obowiązujące",
   "portal": "amategeko.gov.rw",
   "dokumentow": 1446,
-  "bezTresci": 153,
-  "zaktualizowano": "2027-01-02T04:41:21.756Z",
+  "bezTresci": 132,
+  "zaktualizowano": "2027-01-02T11:17:03.236Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "akty-01.lexcl.gz",
       "bajtow": 33936981,
       "sha256": "0eddaede47f90a635a839970197e47c548796fddd8723f65c595eb32793afa73"
+    },
+    {
+      "plik": "akty-nowe.lexcl.gz",
+      "bajtow": 755390,
+      "sha256": "08a1e708a1652bc95d6c0f5c19a41ba7a1761c3b3ed9d49be5980569c0dd8be1"
     }
   ]
 }
