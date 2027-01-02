@@ -1,11 +1,11 @@
 {
   "zrodlo": "DZU",
   "nazwa": "Dzienniki urzędowe województw — prawo miejscowe i rozstrzygnięcia nadzorcze",
-  "dokumentow": 1701069,
+  "dokumentow": 1713329,
   "bezTresci": 7,
-  "postep": "pobrane w całości (2026-12-28) przez aplikację; do ponowienia 10 roczników dzienników bez odpowiedzi; kontrola braków w toku",
-  "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T21:05:28.000Z",
+  "postep": "pobrane w całości (2026-12-28); dociąganie nowych: rok 2027, kujawsko-pomorskie; do ponowienia 9 (dziennik bez odpowiedzi); akty bez treści: sprawdzono 1341, uzupełniono 262; kontrola braków 2027-01-02: w źródle 1714804, uzupełniono 12465",
+  "ostatniBlad": "RUN_STALLED: brak odpowiedzi źródła przez 5 minut (zawieszone połączenie); odnowienie połączenia za 5 minut",
+  "zaktualizowano": "2027-01-02T07:20:55.948Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
@@ -49,9 +49,14 @@
       "sha256": "166c7aadfe540a7ee5db32767f60e674ca602d64e6aa20a678b5e73fc8b5df39"
     },
     {
+      "plik": "dzu-09.lexcl.gz",
+      "bajtow": 1786408,
+      "sha256": "a47c1def49ba19b56fbe9a594fc6e2f2a4fd459153e7c5813c558e864a8053cf"
+    },
+    {
       "plik": "dzu-nowe.lexcl.gz",
-      "bajtow": 5379,
-      "sha256": "35226a4c176ba99f0f9c41e548fd69600b81583310ed8c4985a5e2b0e2eadade"
+      "bajtow": 4650,
+      "sha256": "77cd4cab5e62d84fc3de8a51699c975d1479ca6acc764930a26e219992165b77"
     }
   ]
 }
