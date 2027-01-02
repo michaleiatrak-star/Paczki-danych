@@ -1,0 +1,33 @@
+{
+  "zrodlo": "SN",
+  "nazwa": "Sąd Najwyższy",
+  "dokumentow": 30165,
+  "pochodzenie": "publiczny interfejs repozytorium orzeczeń SN (repozytorium2.sn.pl)",
+  "uwaga": "Stan: 2027-01-01. Nowe orzeczenia dochodzą codziennie jako osobne części. Do dobrania w następnym przebiegu: 180622.",
+  "wersja": "sn-2027-01-01",
+  "stanDo": "2027-01-01",
+  "pominiete": 180622,
+  "pomocnicze": [
+    "sn-id.txt.gz"
+  ],
+  "zaktualizowano": "2027-01-02T02:11:56.689Z",
+  "format": "lex-case-law/1",
+  "czesci": [
+    {
+      "plik": "sn-2025.lexcl.gz",
+      "dokumentow": 13259,
+      "bezTresci": 0,
+      "bajtow": 24571594,
+      "sha256": "1e52ba5c81f0153552c694b99d57d7e7ac92d4012cb50a1fb7fa2a922067a411",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sn/sn-2025.lexcl.gz"
+    },
+    {
+      "plik": "sn-2026.lexcl.gz",
+      "dokumentow": 16906,
+      "bezTresci": 0,
+      "bajtow": 24237456,
+      "sha256": "1a25e145364592bec0b5b20279a469c29f0c9c572c36935827720b91a29a41b8",
+      "adres": "https://github.com/michaleiatrak-star/Paczki-danych/releases/download/sn/sn-2026.lexcl.gz"
+    }
+  ]
+}
