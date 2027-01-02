@@ -106,6 +106,14 @@ jobs:
           tar -xzf "$RUNNER_TEMP/program/runtime.tgz" -C "$RUNNER_TEMP/runtime"
           node narzedzia/duze.mjs --app "$RUNNER_TEMP/runtime" --zrodlo "$ZRODLO" --wyjscie "$RUNNER_TEMP/czesci" --robocze "$RUNNER_TEMP/robocze" --do "$DO_DNIA" $OD_NOWA
           rm -rf "$RUNNER_TEMP/robocze"
+      - name: Odczytane dokumenty po nieudanym przebiegu
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: odczytane-${{ matrix.zrodlo }}
+          path: ${{ runner.temp }}/czesci
+          if-no-files-found: ignore
+          retention-days: 3
       - name: Części do pobrania i wykaz
         if: steps.budowa.outputs.zmiany == 'tak'
         env:

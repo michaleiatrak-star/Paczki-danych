@@ -51,14 +51,22 @@ export async function eurekaDocuments({ sync, plain, held, today, until, limit, 
   let announced = 0;
   for (let from = start; from <= today; from = addDays(from, SPAN)) announced += await period(from, [addDays(from, SPAN - 1), today].sort()[0], found);
   if (found.size < announced * 0.999) throw new Error(`Wykaz EUREKA jest niepełny: ${found.size} z ${announced}`);
-  for (const day of [...days].filter((item) => item < start).sort()) await period(day, day, found);
+  // Serwis zrywa czasem połączenia na kilkanaście minut: dzień, którego wykaz nie przyszedł, czeka na następny przebieg.
+  const missed = new Set();
+  let refused = 0;
+  for (const day of [...days].filter((item) => item < start).sort().reverse()) {
+    if (refused >= 3 || Date.now() > until) { missed.add(day); continue; }
+    try { await period(day, day, found); refused = 0; } catch { refused += 1; missed.add(day); }
+  }
+  const unseen = missed.size ? [...held.values()].filter((kept) => { const [day, text] = kept.split("\t"); return text === "0" && missed.has(day); }).length : 0;
+  if (missed.size) log(`wykaz nie przyszedł dla ${missed.size} dni, dokumentów do dobrania później: ${unseen}`);
   const wanted = [...found].filter(([id, hit]) => {
     const [, text, state] = (held.get(id) ?? "\t\t").split("\t");
     return !text || text === "0" || (stateOf(hit) !== "" && stateOf(hit) !== state);
   }).sort(([a], [b]) => Number(b) - Number(a));
   log(`w wykazie od ${start} ${announced}; do pobrania ${wanted.length}: nowych ${wanted.filter(([id]) => !held.has(id)).length}, bez treści ${wanted.filter(([id]) => held.get(id)?.split("\t")[1] === "0").length}`);
   let next = 0;
-  let waiting = Math.max(0, wanted.length - limit);
+  let waiting = Math.max(0, wanted.length - limit) + unseen;
   let added = 0;
   let read = 0;
   let row = 0;
