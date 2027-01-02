@@ -2,21 +2,21 @@
   "zrodlo": "RF",
   "nazwa": "Rzecznik Finansowy — stanowiska i istotne poglądy",
   "dokumentow": 170,
-  "bezTresci": 63,
+  "bezTresci": 0,
   "postep": "pobrane w całości (2027-01-01); dociąganie nowych",
   "ostatniBlad": null,
-  "zaktualizowano": "2027-01-01T15:37:24.357Z",
+  "zaktualizowano": "2027-01-02T04:43:05.848Z",
   "format": "lex-case-law/1",
   "pliki": [
     {
       "plik": "rf-01.lexcl.gz",
-      "bajtow": 2608141,
-      "sha256": "5089a592019ef84d045799130aa3ef9a4833e1f376f60470f3cacef7d9c706d1"
+      "bajtow": 3735835,
+      "sha256": "dc3215a8b9dd9588297223814d4e41a0b3c28a9bf5b1562f0841e0135291d008"
     },
     {
       "plik": "rf-nowe.lexcl.gz",
-      "bajtow": 177,
-      "sha256": "92c663b5ede72511a4631fff830dd11c99999633ed1a4e6414a7e4e4809b3192"
+      "bajtow": 185,
+      "sha256": "b90470d29f57d148843a853263dd4e0c12df1369c3ddd35f4c8dea521cf0a141"
     }
   ]
 }
